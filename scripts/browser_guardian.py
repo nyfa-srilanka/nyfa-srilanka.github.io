@@ -38,7 +38,7 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
             with page.expect_response(lambda r: 'dashboard-snapshot.json' in r.url and r.status==200,timeout=20000):
                 page.locator('#refreshBtn').click(timeout=15000)
             page.wait_for_function("!document.getElementById('refreshBtn').disabled",timeout=20000)
-        for tab in (['sessions','locations','districts','overview'] if mobile else ['sessions','locations','districts','calendar','resources','overview']):
+        for tab in (['locations','districts','gallery','calendar','resources','overview'] if mobile else ['sessions','locations','districts','calendar','resources','overview']):
             selector=('.mobile-tab' if mobile else '.navbtn')+'[data-section="'+tab+'"]'
             page.locator(selector).first.click(timeout=15000)
             page.wait_for_function("id=>document.getElementById('sec-'+id)?.classList.contains('active')",arg=tab,timeout=10000)
