@@ -3542,5 +3542,110 @@ select:focus-visible {
   outline-color: #427C83 !important;
 }
 </style>
+
+<style>
+.nyfa-edition-tabs .resource-lang {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nyfa-edition-tabs .resource-lang:hover {
+  border-color: #28656D;
+  background: #D6E6E8;
+}
+
+.nyfa-edition-tabs .resource-lang[aria-pressed="true"] {
+  background: #28656D;
+  color: white;
+  border-color: #28656D;
+}
+
+.nyfa-edition-message {
+  background: #F1F5F6;
+  border: 1px solid #D5DFE2;
+  border-radius: 10px;
+  padding: 13px;
+  margin-top: 8px;
+  width: 100%;
+  font-size: 12px;
+  color: #526770;
+}
+</style>
+
+<script>
+(function () {
+  const cards = document.querySelectorAll(
+    '#sec-resources .resource-card'
+  );
+
+  cards.forEach(card => {
+    const heading = card.querySelector('h3');
+
+    if (!heading) return;
+
+    const title = heading.textContent.trim();
+
+    if (!title.includes('Pocketbook') &&
+        !title.includes('Manual')) return;
+
+    const languages = card.querySelector(
+      '.resource-languages'
+    );
+
+    const bottom = card.querySelector(
+      '.resource-card-bottom'
+    );
+
+    if (!languages || !bottom) return;
+
+    languages.classList.add('nyfa-edition-tabs');
+
+    const editions = Array.from(
+      languages.querySelectorAll('.resource-lang')
+    ).map(el => el.textContent.trim());
+
+    languages.innerHTML = '';
+
+    bottom.innerHTML =
+      '<div class="nyfa-edition-message">' +
+      'Select a language to check availability.' +
+      '</div>';
+
+    bottom.setAttribute('aria-live', 'polite');
+
+    editions.forEach(language => {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'resource-lang';
+      button.textContent = language;
+      button.setAttribute('aria-pressed', 'false');
+
+      button.addEventListener('click', () => {
+
+        languages.querySelectorAll('button')
+          .forEach(b => {
+            b.setAttribute(
+              'aria-pressed',
+              String(b === button)
+            );
+          });
+
+        const message = bottom.querySelector(
+          '.nyfa-edition-message'
+        );
+
+        message.innerHTML =
+          '<strong>' + language + ' Edition</strong>' +
+          '<br>Coming soon — PDF not yet available.';
+      });
+
+      languages.appendChild(button);
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
+
