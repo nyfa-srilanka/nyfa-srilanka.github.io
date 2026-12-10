@@ -2798,6 +2798,249 @@ $('mapReset').addEventListener('click',function(){$('district-locations').value=
     paint();
   }
 
+// NYFA Momentum V2 verified analytics connector
+paint = function () {
+  if (!mounted) return;
+
+  var m = data && data.dashboard &&
+          data.dashboard.momentum;
+
+  var ids = [
+    'training-youth','training-sessions',
+    'training-avg','geo-districts',
+    'geo-ds','geo-heatmap',
+    'perf-growth','perf-cbo'
+  ];
+
+  if (!m || !m.available || !Array.isArray(m.days)) {
+    ids.forEach(function(id) {
+      by(id).innerHTML = emptyChart(
+        'Waiting for verified reporting data.'
+      );
+    });
+    return;
+  }
+
+  var today = new Date(Date.now() + 19800000);
+  today.setUTCHours(0,0,0,0);
+
+  var currentWeek = weekStartUTC(today);
+  var weeks = [];
+  var index = Object.create(null);
+
+  // Include one extra week for growth calculations.
+  for (var i = 6; i >= 0; i--) {
+    var start = addDays(currentWeek,-7*i);
+    var key = iso(start);
+
+    var w = {
+      key:key,
+      label:weekLabel(start)+(i===0?'*':''),
+      youth:0,
+      sessions:0,
+      known:0,
+      avg:null,
+      growth:null,
+      districtMap:Object.create(null),
+      dsMap:Object.create(null),
+      cboMap:Object.create(null)
+    };
+
+    weeks.push(w);
+    index[key] = w;
+  }
+
+  function bucket(r) {
+    var dt = parseDateValue(r.date);
+    if (!dt || dt > today) return null;
+    return index[iso(weekStartUTC(dt))] || null;
+  }
+
+  m.days.forEach(function(r) {
+    var w = bucket(r);
+    if (!w) return;
+
+    w.youth += Number(r.youth)||0;
+    w.sessions += Number(r.sessions)||0;
+
+    w.known += r.attendanceReported == null ?
+      (Number(r.sessions)||0) :
+      (Number(r.attendanceReported)||0);
+  });
+
+  weeks.forEach(function(w,i) {
+    w.avg = w.known ? w.youth/w.known : null;
+
+    if (i > 0 && i < weeks.length-1 &&
+        weeks[i-1].youth > 0 &&
+        w.known === w.sessions &&
+        weeks[i-1].known === weeks[i-1].sessions) {
+      w.growth = 100 *
+        (w.youth-weeks[i-1].youth) /
+        weeks[i-1].youth;
+    }
+  });
+
+  var geoRows = [];
+  var missing = {district:0,ds:0,cbo:0};
+  var fields = m.fields || {};
+  var hasBreakdown = Array.isArray(m.breakdown);
+
+  if (hasBreakdown) {
+    m.breakdown.forEach(function(r) {
+      var w = bucket(r);
+      if (!w || w === weeks[0]) return;
+
+      var district = String(r.district||'').trim();
+      var ds = String(r.ds||'').trim();
+      var cbo = String(r.cbo||'').trim();
+
+      var youth = Number(r.youth)||0;
+      var sessions = Number(r.sessions)||0;
+
+      if (district) {
+        w.districtMap[district.toLowerCase()] = true;
+
+        geoRows.push({
+          district:district,
+          date:parseDateValue(r.date),
+          youth:youth
+        });
+      } else {
+        missing.district += sessions;
+      }
+
+      if (district && ds) {
+        w.dsMap[
+          (district+'|'+ds).toLowerCase()
+        ] = true;
+      } else {
+        missing.ds += sessions;
+      }
+
+      if (!cbo) {
+        missing.cbo += sessions;
+        cbo = 'Not recorded';
+      }
+
+      w.cboMap[cbo] = (w.cboMap[cbo]||0)+youth;
+    });
+  }
+
+  weeks = weeks.slice(1);
+
+  weeks.forEach(function(w) {
+    w.activeDistricts = Object.keys(w.districtMap).length;
+    w.activeDs = Object.keys(w.dsMap).length;
+  });
+
+  function foot(s) {
+    return '<p class="nyfa-mtm-foot">'+esc(s)+'</p>';
+  }
+
+  function chart(id,key,options,rows) {
+    by(id).innerHTML = svgBarChart(
+      rows || weeks,key,options || {}
+    );
+  }
+
+  chart('training-youth','youth');
+  chart('training-sessions','sessions');
+
+  chart('training-avg','avg',{decimals:true},
+    weeks.filter(function(w) {
+      return w.avg !== null;
+    })
+  );
+
+  by('training-avg').innerHTML +=
+    foot('Sessions with recorded attendance only.');
+
+  chart('perf-growth','growth',{
+    allowNegative:true,
+    decimals:true,
+    suffix:'%'
+  },weeks.filter(function(w) {
+    return w.growth !== null;
+  }));
+
+  by('perf-growth').innerHTML +=
+    foot('Complete weeks only. Growth from zero is not calculated.');
+
+  if (hasBreakdown && fields.district) {
+    chart('geo-districts','activeDistricts');
+
+    by('geo-heatmap').innerHTML =
+      districtHeatmapHtml(geoRows,weeks);
+
+    if (missing.district) {
+      var note = foot(
+        missing.district+
+        ' session(s) have no recorded district.'
+      );
+      by('geo-districts').innerHTML += note;
+      by('geo-heatmap').innerHTML += note;
+    }
+  } else {
+    by('geo-districts').innerHTML =
+    by('geo-heatmap').innerHTML =
+      emptyChart('District data not available.');
+  }
+
+  if (hasBreakdown && fields.ds && fields.district) {
+    chart('geo-ds','activeDs');
+
+    if (missing.ds) {
+      by('geo-ds').innerHTML += foot(
+        missing.ds+
+        ' session(s) lack a district or DS division.'
+      );
+    }
+  } else {
+    by('geo-ds').innerHTML =
+      emptyChart('DS division data not available.');
+  }
+
+  if (hasBreakdown && fields.cbo) {
+    by('perf-cbo').innerHTML =
+      svgStackedCboChart(weeks);
+
+    if (missing.cbo) {
+      by('perf-cbo').innerHTML += foot(
+        missing.cbo+' session(s) have no recorded CBO.'
+      );
+    }
+  } else {
+    by('perf-cbo').innerHTML =
+      emptyChart('CBO data not available.');
+  }
+
+  by('summary').textContent =
+    'Most recent 6 weeks · Verified training activity'+
+    ' · * Current week in progress'+
+    (data.fetchedAt ?
+     ' · Last retrieved: '+data.fetchedAt : '');
+
+  by('preview-detail').textContent =
+    'Recent training trends';
+
+  var max = Math.max.apply(
+    null,weeks.map(function(w) {
+      return w.youth;
+    }).concat([1])
+  );
+
+  var coords = weeks.map(function(w,i) {
+    return (3+i*19)+','+(28-w.youth/max*22);
+  });
+
+  by('preview').innerHTML =
+    '<svg viewBox="0 0 102 33" width="102" height="33">'+
+    '<polyline points="'+coords.join(' ')+
+    '" fill="none" stroke="#28656D" stroke-width="3"/>'+
+    '</svg>';
+};
+
   var previousRender = render;
   render = function () {
     previousRender.apply(this, arguments);
