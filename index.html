@@ -923,11 +923,27 @@
       <div class="home-map-canvas" id="leafletHomeMap" role="region" aria-label="Map of verified training venue locations"></div>
       <aside class="home-map-side">
         <div class="home-map-count" id="homeMappedCount">—</div><div class="home-map-count-label">Sessions with mapped coordinates</div>
-        <div class="home-map-legend" aria-label="Session status legend">
-          <span class="map-legend-entry"><i class="map-swatch map-status-completed"></i>Completed</span>
-          <span class="map-legend-entry"><i class="map-swatch map-status-upcoming"></i>Upcoming</span>
-          <span class="map-legend-entry"><i class="map-swatch map-status-overdue"></i>Past · unconfirmed</span>
-        </div>
+<div class="home-map-legend" aria-label="Session status legend">
+  <span class="map-legend-entry">
+    <i class="map-swatch" style="background:#14936d"></i>Completed
+  </span>
+
+  <span class="map-legend-entry">
+    <i class="map-swatch" style="background:#168bb5"></i>Upcoming
+  </span>
+
+  <span class="map-legend-entry">
+    <i class="map-swatch" style="background:#e49a31"></i>Past · unconfirmed
+  </span>
+
+  <span class="map-legend-entry">
+    <i class="map-swatch" style="background:#698699"></i>Date not confirmed
+  </span>
+
+  <span class="map-legend-entry nyfa-smart-mixed-legend">
+    <i class="map-swatch" style="background:conic-gradient(#14936d 0% 33.33%,#168bb5 33.33% 66.66%,#e49a31 66.66% 100%)"></i>Mixed statuses
+  </span>
+</div>
         <p id="homeMapDescription">Training venues appear as markers once verified latitude and longitude are entered in your Map Data worksheet.</p>
         <button type="button" class="mini-button home-map-cta" data-jump="locations">Open location explorer ↗</button>
       </aside>
@@ -1668,16 +1684,61 @@ function repaint() {
       ? 'Shared mapped location'
       : (first.venue || first.ds || 'Training location');
 
-    var marker = L.circleMarker(
-      [first.lat, first.lng],
-      {
-        radius: 7,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: colors[state],
-        fillOpacity: 1
-      }
+var marker;
+
+if (statuses.length === 1) {
+  marker = L.circleMarker(
+    [first.lat, first.lng],
+    {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: colors[state],
+      fillOpacity: 1
+    }
+  );
+} else {
+  var counts = {};
+
+  items.forEach(function(s) {
+    var key = mapStage(s).key;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+
+  var cumulative = 0;
+  var segments = [];
+
+  Object.keys(colors).forEach(function(key) {
+    if (!counts[key]) return;
+
+    var start = cumulative / items.length * 100;
+    cumulative += counts[key];
+    var end = cumulative / items.length * 100;
+
+    segments.push(
+      colors[key] + ' ' + start + '% ' + end + '%'
     );
+  });
+
+  var gradient = 'conic-gradient(' +
+    segments.join(', ') + ')';
+
+  marker = L.marker(
+    [first.lat, first.lng],
+    {
+      icon: L.divIcon({
+        className: 'nyfa-pie-marker',
+        html: '<div style="width:16px;height:16px;' +
+          'box-sizing:border-box;border-radius:50%;' +
+          'border:2px solid white;background:' +
+          gradient + ';"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+        popupAnchor: [0, -8]
+      })
+    }
+  );
+}
 
     var details = items.map(function(s) {
       return '<div style="padding:7px 0;border-bottom:1px solid #e8edf1">' +
