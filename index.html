@@ -1682,7 +1682,8 @@ function repaint() {
     var details = items.map(function(s) {
       return '<div style="padding:7px 0;border-bottom:1px solid #e8edf1">' +
         '<b>' + safe(s.id) + '</b><br>' +
-        safe(s.venue || 'Venue not recorded') + '<br>' +
+safe(s.venue || 'Venue not recorded') + '<br>' +
+'<small>' + safe(s.ds || 'Not recorded') + '</small><br>' +
         '<small>' + safe(formatDate(s.date)) +
         ' · ' + safe(mapStage(s).label) + '</small>' +
         '</div>';
@@ -1812,8 +1813,8 @@ function renderUpcoming(){
       '<div class="date-chip"><strong>'+day+'</strong><small>'+month+'</small></div>'+
       '<div style="min-width:0;flex:1">'+
         '<div class="event-name">'+safe(s.venue||'Venue to be confirmed')+'</div>'+
-        '<div class="event-session">'+safe(s.district||'District not reported')+' · '+safe(s.id)+'</div>'+
-        '<div class="event-sub">'+safe(s.cbo||'CBO TBC')+' · '+safe(s.start||'Time TBC')+'</div>'+
+'<div class="event-session">'+safe(s.district||'District not reported')+' · '+safe(s.ds||'TBC')+' · '+safe(s.id)+'</div>'+
+      '<div class="event-sub">'+safe(s.cbo||'CBO TBC')+' · '+safe(s.start||'Time TBC')+'</div>'+
       '</div><span class="pill">Scheduled date</span></div>';
   }).join(''):'<div class="empty">No future dated sessions in the available records.</div>';
 }
