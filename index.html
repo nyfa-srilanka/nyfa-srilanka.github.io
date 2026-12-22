@@ -892,7 +892,7 @@
   </div>
 
   <!-- 02 Five national KPIs from the Dashboard worksheet -->
-  <div class="homepage-heading-row"><div><span class="eyebrow">National snapshot</span><h3>Programme at a glance</h3></div><div class="cbo-links"><a href="#cbo-progress" class="mini-button">CBO progress ↓</a><button type="button" class="mini-button" data-jump="districts">Explore district performance ↗</button></div></div>
+  <div class="homepage-heading-row"><div><span class="eyebrow">National snapshot</span><h3>Programme at a glance</h3></div><div class="cbo-links"><button type="button" id="cbo-progress" class="mini-button" aria-haspopup="dialog" aria-controls="cbo-dialog"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5m6 5V4m6 12V8"/></svg>CBO progress</button><button type="button" class="mini-button" data-jump="districts">Explore district performance ↗</button></div></div>
   <div class="grid5 home-kpis">
     <div class="metric"><div class="metric-head"><div class="metric-label">Target youth</div><div class="metric-icon">◎</div></div><div class="metric-num" id="kTargetYouth">—</div><div class="metric-foot">Target defined in Dashboard</div></div>
     <div class="metric"><div class="metric-head"><div class="metric-label">Youth trained</div><div class="metric-icon">♧</div></div><div class="metric-num" id="kYouthTrained">—</div><div class="metric-foot">Actual reported attendance</div></div>
@@ -908,19 +908,6 @@
     <div class="progress-track" role="progressbar" aria-label="Youth training target achieved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
     <div class="progress-note" id="progressNote">Awaiting verified completion-report data from the Dashboard tab.</div>
   </div>
-
-  <section id="cbo-progress" class="panel" tabindex="-1" aria-labelledby="cbo-heading">
-    <div class="panel-h"><div><span class="eyebrow">Training partners</span><h3 id="cbo-heading">CBO progress</h3></div></div>
-    <div id="cbo-results" aria-live="polite"></div>
-    <p id="cbo-note">Waiting for programme data…</p>
-    <p class="cbo-definition">Completion is calculated as completed sessions divided by total sessions. Undated plans are excluded.</p>
-    <details><summary>Sources and district assignments</summary>
-      <p>“Not yet completed” counts sessions with a date in the Master Schedule and no recorded completion. This includes past dates awaiting confirmation and excludes cancelled or postponed sessions. Completed sessions and youth trained come from verified reporting records across all dates.</p>
-      <p>Recorded CBOs take priority. For blank entries, Ratnapura is assigned to SLSM and Batticaloa, Galle, Matale, Mullaitivu and Puttalam to St John. Other unmatched entries remain unassigned.</p>
-      <p id="cbo-assignments"></p>
-      <p>Average attendance is youth trained per completed session. A dash means the figure is unavailable or the denominator is zero.</p>
-    </details>
-  </section>
 
   <!-- 04 Upcoming training programmes -->
   <div class="panel home-upcoming">
@@ -1386,6 +1373,26 @@ nav.addEventListener('click',function(){if(!sec.classList.contains('nyfa-albums-
 </script>
 
 <script src="./training-calendar.js"></script>
+
+<dialog id="cbo-dialog" aria-labelledby="cbo-heading">
+  <header class="cbo-dialog-header">
+    <div><span class="eyebrow">Training partners</span><h2 id="cbo-heading">CBO progress</h2></div>
+    <button type="button" id="cbo-close" autofocus aria-label="Close CBO progress">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div class="cbo-dialog-body">
+    <div id="cbo-results" aria-live="polite"></div>
+    <p id="cbo-note">Waiting for programme data…</p>
+    <p class="cbo-definition">Completion is calculated as completed sessions divided by total sessions. Undated plans are excluded.</p>
+    <details><summary>Sources and district assignments</summary>
+      <p>“Not yet completed” counts sessions with a date in the Master Schedule and no recorded completion. This includes past dates awaiting confirmation and excludes cancelled or postponed sessions. Completed sessions and youth trained come from verified reporting records across all dates.</p>
+      <p>Recorded CBOs take priority. For blank entries, Ratnapura is assigned to SLSM and Batticaloa, Galle, Matale, Mullaitivu and Puttalam to St John. Other unmatched entries remain unassigned.</p>
+      <p id="cbo-assignments"></p>
+      <p>Average attendance is youth trained per completed session. A dash means the figure is unavailable or the denominator is zero.</p>
+    </details>
+  </div>
+</dialog>
 
 <div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">Training details</div><h2 id="modalTitle"></h2></div><button class="close" id="modalClose" aria-label="Close">×</button></div><div id="modalBody" class="detail-grid"></div><a class="primary-link" id="modalMaps" href="#" target="_blank" rel="noopener noreferrer">Open venue in Google Maps ↗</a></div></div>
 
@@ -2283,6 +2290,23 @@ function closeMobileNav(restoreFocus){
   if(wasOpen && restoreFocus && window.matchMedia('(max-width:820px)').matches)$('mobiletoggle').focus();
 }
 function setSection(name){current=name;document.querySelectorAll('.section').forEach(function(s){s.classList.toggle('active',s.id==='sec-'+name)});document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){var isActive=b.dataset.section===name;b.classList.toggle('active',isActive);if(isActive)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('crumbTitle').textContent={overview:'National dashboard',sessions:'Training sessions',locations:'Training locations',districts:'District performance',resources:'Learning resources'}[name]||name;closeMobileNav(false);if(webDataLoaded&&!(data.reliability&&['summary','unavailable'].indexOf(data.reliability.mode)>=0)){if(name==='sessions')renderTable('sessions');if(name==='districts')renderDistricts();if(name==='locations')renderLocations();}if(name==='overview'&&homeMap)setTimeout(function(){homeMap.invalidateSize()},100);window.scrollTo(0,0)}
+// The dashboard renderer keeps the comparison up to date even while it is closed.
+(function bindCboDialog(){
+  var dialog=$('cbo-dialog'), launcher=$('cbo-progress');
+  launcher.addEventListener('click',function(){
+    if(dialog.open)return;
+    dialog.showModal();
+    dialog.querySelector('.cbo-dialog-body').scrollTop=0;
+  });
+  $('cbo-close').addEventListener('click',function(){dialog.close()});
+  dialog.addEventListener('click',function(e){
+    if(e.target===dialog)dialog.close();
+  });
+  dialog.addEventListener('close',function(){
+    launcher.focus({preventScroll:true});
+  });
+})();
+
 document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){renderTable('sessions')};el.addEventListener('input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
 $('mapStatus').addEventListener('change',renderLocations);
 $('mapSearch').addEventListener('input',webDebounce(renderLocations,220));
@@ -4149,35 +4173,40 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c08
   #sec-overview .home-kpis .metric:nth-child(5) .metric-icon{display:none}
   #sec-overview .home-kpis .metric:nth-child(5) .metric-foot{grid-column:1}
 }
-/* CBO progress belongs to the national overview, alongside the progress panel. */
+/* CBO comparison dialog and homepage button */
 #sec-overview .cbo-links{display:flex;align-items:center;gap:8px}
-#sec-overview .cbo-links a{display:inline-flex;align-items:center;gap:.6em;text-decoration:none;background:#125f5c;color:white;padding:9px 14px;white-space:nowrap}
-#sec-overview .cbo-links a:hover{background:#103f46}
-#cbo-progress{margin:0 0 20px;scroll-margin-top:86px;outline-offset:4px;background:#fff!important;border-color:#d5dfe2!important}
-#cbo-progress .panel-h{margin:0 0 14px}
+#sec-overview #cbo-progress{display:inline-flex;align-items:center;gap:7px;background:#125f5c;color:white;padding:9px 14px;white-space:nowrap;scroll-margin-top:82px}
+#sec-overview #cbo-progress:hover{background:#103f46}
+#cbo-dialog{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#123f46;box-shadow:0 20px 72px #031e2961;overflow:hidden}
+#cbo-dialog:not([open]){display:none}
+#cbo-dialog[open]{display:flex;flex-direction:column}
+#cbo-dialog::backdrop{background:rgba(5,31,39,.58);backdrop-filter:blur(4px)}
+html:has(#cbo-dialog[open]),body:has(#cbo-dialog[open]){overflow:hidden}
+#cbo-dialog .cbo-dialog-header{flex:none;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:22px 24px 16px}
+#cbo-heading{margin:4px 0 0;font:800 24px/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.6px;color:#123f46}
+#cbo-close{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;color:#16484c;background:#eff5f5}
+#cbo-close:hover{background:#dcebec}
+#cbo-close:focus-visible,#cbo-dialog summary:focus-visible{outline:2px solid #087e72;outline-offset:2px}
+#cbo-dialog .cbo-dialog-body{min-height:0;padding:0 24px 23px;overflow-y:auto;overscroll-behavior:contain}
 #cbo-results{overflow-x:auto}
-#cbo-progress .cbo-table{display:table;border:0;margin:0;width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:500 15px/1.35 'DM Sans',sans-serif;color:#123f46;font-variant-numeric:tabular-nums}
-#cbo-progress .cbo-table th,#cbo-progress .cbo-table td{display:table-cell;width:auto;position:static;border:0;border-bottom:1px solid #e2ebee;padding:13px 17px;white-space:normal;vertical-align:middle;text-align:right;background:transparent;text-transform:none;letter-spacing:normal;color:inherit;font-size:inherit}
-#cbo-progress .cbo-table tr{display:table-row;background:transparent}
-#cbo-progress .cbo-table tr>*:first-child{text-align:left;width:27%;font-size:14px;font-weight:600;color:#445f66}
-#cbo-progress .cbo-table thead th{font-weight:750;background:#f0f5f6;font-size:16px}
-#cbo-progress .cbo-table .cbo-national{background:#f3f7f8;font-weight:700}
-#cbo-progress .cbo-table thead .cbo-national{background:#e2eeef}
-#cbo-progress .cbo-table .cbo-slsm{--cbo-colour:#087e72}
-#cbo-progress .cbo-table .cbo-john{--cbo-colour:#326795}
-#cbo-progress .cbo-table .cbo-other{--cbo-colour:#826535}
-#cbo-progress .cbo-table .cbo-rate td,#cbo-progress .cbo-table .cbo-youth td{font:750 20px/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-#cbo-progress .cbo-table .cbo-rate td,#cbo-progress .cbo-table thead th:not(:first-child){color:var(--cbo-colour,#123f46)}
-#cbo-progress .cbo-bar{display:block;background:#dfe9eb;border-radius:8px;height:7px;margin:7px 0 1px}
-#cbo-progress .cbo-bar span{display:block;height:100%;background:var(--cbo-colour,#22525c);border-radius:8px}
-#cbo-progress p,#cbo-progress details{font:400 13px/1.55 'DM Sans',sans-serif;color:#506b70;margin:11px 0 0}
-#cbo-progress p:empty{display:none}
-#cbo-progress #cbo-note{color:#815400;font-weight:600}
-#cbo-progress summary{font-weight:700;color:#096e65;cursor:pointer;width:fit-content}
-@media(max-width:820px){
-  /* Mobile browsers already reserve 74px for the sticky header. */
-  #cbo-progress{scroll-margin-top:6px}
-}
+#cbo-dialog .cbo-table{display:table;border:0;margin:0;width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:500 15px/1.35 'DM Sans',sans-serif;color:#123f46;font-variant-numeric:tabular-nums}
+#cbo-dialog .cbo-table th,#cbo-dialog .cbo-table td{display:table-cell;width:auto;position:static;border:0;border-bottom:1px solid #e2ebee;padding:13px 17px;white-space:normal;vertical-align:middle;text-align:right;background:transparent;text-transform:none;letter-spacing:normal;color:inherit;font-size:inherit}
+#cbo-dialog .cbo-table tr{display:table-row;background:transparent}
+#cbo-dialog .cbo-table tr>*:first-child{text-align:left;width:27%;font-size:14px;font-weight:600;color:#445f66}
+#cbo-dialog .cbo-table thead th{font-weight:750;background:#f0f5f6;font-size:16px}
+#cbo-dialog .cbo-table .cbo-national{background:#f3f7f8;font-weight:700}
+#cbo-dialog .cbo-table thead .cbo-national{background:#e2eeef}
+#cbo-dialog .cbo-table .cbo-slsm{--cbo-colour:#087e72}
+#cbo-dialog .cbo-table .cbo-john{--cbo-colour:#326795}
+#cbo-dialog .cbo-table .cbo-other{--cbo-colour:#826535}
+#cbo-dialog .cbo-table .cbo-rate td,#cbo-dialog .cbo-table .cbo-youth td{font:750 20px/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#cbo-dialog .cbo-table .cbo-rate td,#cbo-dialog .cbo-table thead th:not(:first-child){color:var(--cbo-colour,#123f46)}
+#cbo-dialog .cbo-bar{display:block;background:#dfe9eb;border-radius:8px;height:7px;margin:7px 0 1px}
+#cbo-dialog .cbo-bar span{display:block;height:100%;background:var(--cbo-colour,#22525c);border-radius:8px}
+#cbo-dialog p,#cbo-dialog details{font:400 13px/1.55 'DM Sans',sans-serif;color:#506b70;margin:11px 0 0}
+#cbo-dialog p:empty{display:none}
+#cbo-dialog #cbo-note{color:#815400;font-weight:600}
+#cbo-dialog summary{font-weight:700;color:#096e65;cursor:pointer;width:fit-content}
 @media(max-width:420px){
   .topbar>div:first-child,.topbar .crumb{min-width:0}
   .topbar .crumb{font-size:0}
@@ -4185,22 +4214,26 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c08
 }
 @media(max-width:720px){
   #sec-overview .cbo-links [data-jump="districts"]{display:none}
-  #sec-overview .cbo-links a{font-size:12px!important;padding:9px 10px;gap:5px;max-width:none}
-  #cbo-progress.panel{padding:15px 11px!important}
-  #cbo-progress .cbo-table{font-size:13px}
-  #cbo-progress .cbo-table th,#cbo-progress .cbo-table td{padding:11px 5px}
-  #cbo-progress .cbo-table thead th,#cbo-progress .cbo-table tr>*:first-child{font-size:12px}
-  #cbo-progress .cbo-table tr>*:first-child{width:30%;padding-left:2px}
-  #cbo-progress .cbo-table .cbo-rate td,#cbo-progress .cbo-table .cbo-youth td{font-size:15px}
-  #cbo-progress .cbo-table.has-unassigned{min-width:415px}
-  #cbo-progress .cbo-bar{height:5px}
-  #cbo-progress p,#cbo-progress details{font-size:12px}
+  #sec-overview #cbo-progress{font-size:12px!important;padding:9px 10px;gap:5px;max-width:none}
+  #cbo-dialog{border-radius:14px}
+  #cbo-dialog .cbo-dialog-header{padding:14px 12px}
+  #cbo-heading{font-size:20px}
+  #cbo-dialog .cbo-dialog-body{padding:0 11px 16px}
+  #cbo-dialog .cbo-table{font-size:13px}
+  #cbo-dialog .cbo-table th,#cbo-dialog .cbo-table td{padding:11px 5px}
+  #cbo-dialog .cbo-table thead th,#cbo-dialog .cbo-table tr>*:first-child{font-size:12px}
+  #cbo-dialog .cbo-table tr>*:first-child{width:30%;padding-left:2px}
+  #cbo-dialog .cbo-table .cbo-rate td,#cbo-dialog .cbo-table .cbo-youth td{font-size:15px}
+  #cbo-dialog .cbo-table.has-unassigned{min-width:415px}
+  #cbo-dialog .cbo-bar{height:5px}
+  #cbo-dialog p,#cbo-dialog details{font-size:12px}
 }
 @media(max-width:365px){
-  #cbo-progress .cbo-table{min-width:267px}
-  #cbo-progress .cbo-table thead th,#cbo-progress .cbo-table tr>*:first-child{font-size:11px}
-  #cbo-progress .cbo-table th,#cbo-progress .cbo-table td{padding:10px 3px}
-  #cbo-progress .cbo-table .cbo-rate td{font-size:13px}
+  #sec-overview #cbo-progress svg{display:none}
+  #cbo-dialog .cbo-table{min-width:267px}
+  #cbo-dialog .cbo-table thead th,#cbo-dialog .cbo-table tr>*:first-child{font-size:11px}
+  #cbo-dialog .cbo-table th,#cbo-dialog .cbo-table td{padding:10px 3px}
+  #cbo-dialog .cbo-table .cbo-rate td{font-size:13px}
 }
 </style>
 <script>
