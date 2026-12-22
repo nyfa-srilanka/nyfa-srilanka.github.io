@@ -881,31 +881,78 @@
   <div class="banner homepage-banner">
     <div class="v2-programme-title">
       <div class="tag">Ministry of Health · Sri Lanka</div>
-      <h2>National Youth <br>First Aid Programme</h2>
+      <h2>National Youth <br><span>First Aid</span><br class="small-screen-break"> Programme</h2>
+      <div class="dashboard-caption">
+        <p class="banner-subtitle">National Dashboard</p>
+        <span class="homepage-live" id="modeTag">Connecting to Google Sheets…</span>
+      </div>
     </div>
-    <div class="homepage-hero-copy">
-      <p class="banner-subtitle">National Dashboard</p>
-      <span class="homepage-live" id="modeTag">Connecting to Google Sheets…</span>
-    </div>
+    <!-- Decorative island silhouette and pulse. No training locations are plotted here. -->
+    <svg class="island-pulse" viewBox="0 0 560 306" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="nyfa-island-dots" width="5.2" height="5.2" patternUnits="userSpaceOnUse">
+          <circle cx="2.6" cy="2.6" r="1.12" fill="#a9fff2"/>
+        </pattern>
+        <linearGradient id="nyfa-coast" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#d5fff2"/><stop offset=".52" stop-color="#61edd5"/><stop offset="1" stop-color="#dcfff7"/>
+        </linearGradient>
+        <linearGradient id="nyfa-ecg" x1="0" x2="1" y1="0" y2="0">
+          <stop stop-color="#62efdc" stop-opacity="0"/><stop offset=".22" stop-color="#61efd4"/>
+          <stop offset=".60" stop-color="#fff"/><stop offset=".82" stop-color="#90ffe7"/><stop offset="1" stop-color="#87fbe6" stop-opacity="0"/>
+        </linearGradient>
+        <path id="nyfa-island" d="M307 38l5 2 8 11 8 6 10 11 4 6 4 7 4 3-1 4 3 4 5 6 1 6 5 2 1 6-6-3 1 5 6 2 4 7 3 7 5 4 2 8 5 3-1 3 7 7 5 9 4 10-1 6 2 7-1 10 2 7-3 2 1 6-3 9-5 7-6 7-8 4-6 1-5 4-6 2-5 4-10 3-7 5-7 2-4 1-8-3-7-1-7-3-6-8-3-9-3-6-2-11-4-7-2-9 1-6-1-7 2-6-3-11-1-13 1-9-1-8-3-9-1-9 3 4 2 10 2-5 2-6-2-3 3-3-1-10 2-10-1-6 4-8-2-5 4-6 1-6 4-5 2-3 5-6 6 2 5-3-7-1-4-4-7-2-5 1-5-4 4-4 5-3zM279 81l5 1 7 4 1 3-6-3zM282 51l5-3 4 2-3 3-5 1zM277 56l4 1-1 2h-4zM292 51l4 1 1 3-3 1z"/>
+        <path id="nyfa-trace" d="M0 154H90q6 0 10-5t9-5q5 0 9 5t9 5h24l8 12 13-49 16 80 13-49 6 6h21c8 0 11-12 20-12s12 12 20 12h30l9 7 8-16 10 37 15-84 15 111 13-64 7 9h30c9 0 12-15 22-15s14 15 23 15h22l7 9 11-36 11 55 9-28h60"/>
+      </defs>
+      <g stroke="#8df3e2" stroke-width=".8">
+        <circle cx="340" cy="153" r="129" opacity=".28"/>
+        <circle cx="340" cy="153" r="139" opacity=".34" stroke-dasharray="1 6"/>
+        <circle cx="340" cy="153" r="170" opacity=".21"/>
+        <circle cx="340" cy="153" r="213" opacity=".14"/>
+        <circle cx="340" cy="153" r="271" opacity=".08"/>
+      </g>
+      <g fill="#a1f5e3">
+        <circle cx="211" cy="153" r="2.6"/><circle cx="454" cy="93" r="2.4"/>
+        <circle cx="420" cy="258" r="1.8"/><circle cx="202" cy="54" r="2"/>
+      </g>
+      <g stroke="#a5ffef" stroke-width="2" stroke-linecap="round" opacity=".65">
+        <path d="M146 81h10m-5-5v10M476 216h12m-6-6v12M519 39h8m-4-4v8"/>
+      </g>
+      <use href="#nyfa-island" fill="#1a958e" fill-opacity=".55" stroke="url(#nyfa-coast)" stroke-width="1.45" stroke-linejoin="round"/>
+      <use href="#nyfa-island" fill="url(#nyfa-island-dots)" opacity=".76"/>
+      <g stroke="url(#nyfa-ecg)" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#nyfa-trace" stroke-width="6" opacity=".65" style="filter:blur(4px)"/>
+        <use href="#nyfa-trace" stroke-width="2.4"/>
+      </g>
+      <circle cx="405" cy="154" r="10" fill="#ffc878" opacity=".26"/>
+      <circle cx="405" cy="154" r="4" fill="#ffcf79" stroke="#fff9db" stroke-width="1.5"/>
+    </svg>
   </div>
 
   <!-- 02 Four national measures from the Dashboard worksheet -->
-  <div class="homepage-heading-row"><h3 id="glance-title">Programme at a glance</h3><div class="cbo-links"><button type="button" id="cbo-progress" class="mini-button" aria-haspopup="dialog" aria-controls="cbo-dialog"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5m6 5V4m6 12V8"/></svg>CBO progress</button></div></div>
+  <div class="homepage-heading-row">
+    <h3 id="glance-title">Programme at a glance</h3>
+    <div class="homepage-hero-copy"></div>
+    <div class="cbo-links"><button type="button" id="cbo-progress" class="mini-button" aria-haspopup="dialog" aria-controls="cbo-dialog"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5m6 5V4m6 12V8"/></svg>CBO progress</button></div>
+  </div>
   <div class="grid5 home-kpis" role="group" aria-labelledby="glance-title">
     <div class="metric">
-      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.35"/></svg><span class="metric-label">Target youth</span></div>
+      <span class="metric-symbol" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.35"/></svg></span>
+      <div class="metric-label">Target youth</div>
       <div class="metric-num" id="kTargetYouth">—</div>
     </div>
     <div class="metric">
-      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.4A4.6 4.6 0 0 1 7.1 14h3.8a4.6 4.6 0 0 1 4.6 4.6V20M16 4.7a3.5 3.5 0 0 1 0 6.7M21.5 20v-1.4a4.6 4.6 0 0 0-3.3-4.4"/></svg><span class="metric-label">Youth trained</span></div>
+      <span class="metric-symbol" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.4A4.6 4.6 0 0 1 7.1 14h3.8a4.6 4.6 0 0 1 4.6 4.6V20M16 4.7a3.5 3.5 0 0 1 0 6.7M21.5 20v-1.4a4.6 4.6 0 0 0-3.3-4.4"/></svg></span>
+      <div class="metric-label">Youth trained</div>
       <div class="metric-num" id="kYouthTrained">—</div>
     </div>
     <div class="metric">
-      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M7.5 2.5v4M16.5 2.5v4M3 9.5h18M8.5 15.25l2.3 2.25 4.9-5"/></svg><span class="metric-label">Sessions completed</span></div>
+      <span class="metric-symbol" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M7.5 2.5v4M16.5 2.5v4M3 9.5h18M8.5 15.25l2.3 2.25 4.9-5"/></svg></span>
+      <div class="metric-label">Sessions completed</div>
       <div class="metric-num" id="kCompleted">—</div>
     </div>
     <div class="metric">
-      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6.5-6.5 4 4L21 7M14.5 7H21v6.5"/></svg><span class="metric-label">Youth target reached</span></div>
+      <span class="metric-symbol" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6.5-6.5 4 4L21 7M14.5 7H21v6.5"/></svg></span>
+      <div class="metric-label">Youth target reached</div>
       <div class="metric-num" id="kCoverage">—</div>
     </div>
   </div>
@@ -1544,7 +1591,14 @@ function render(){
  var d=data.dashboard||{available:false,metrics:{},districts:[]};
  var k=d.metrics||{};
  var pairs=[['kTargetYouth','targetYouth'],['kYouthTrained','youthTrained'],['kCompleted','completedSessions'],['kCoverage','youthCoverage'],['kScheduled','scheduledSessions']];
- pairs.forEach(function(pair){$(pair[0]).textContent=(d.available||pair[1]==='scheduledSessions')?measureText(k[pair[1]]):'—'});
+ pairs.forEach(function(pair){
+   var label=(d.available||pair[1]==='scheduledSessions')?measureText(k[pair[1]]):'—';
+   // Only group plain integer counts. Preserve the worksheet's percentage and missing values.
+   if(['kTargetYouth','kYouthTrained','kCompleted'].includes(pair[0]) && /^[1-9][0-9]{3,}$/.test(label)){
+     label=label.replace(/\B(?=(\d{3})+$)/g,',');
+   }
+   $(pair[0]).textContent=label;
+ });
 $('dashboardSource').textContent=demo?'DEMONSTRATION DATA ONLY · These values are illustrative.':d.available?('PUBLISHED PROGRAMME DATA · Last retrieved: '+(data.fetchedAt||'Time unavailable')+' · Training results: '+(d.source||'Reporting records')+' · Schedule: Master Schedule · Pins: Map Data'):(d.message||'Training results are temporarily unavailable.');
   webSafeSection('Data Checks',renderDataChecks);
   webSafeSection('National progress',renderProgress);
@@ -3955,73 +4009,76 @@ body {
 }
 .main { background: #eae1cf; }
 
-/* Masthead and four measures share the full width of the photo banner. */
-#sec-overview .banner.homepage-banner {
-  container-type:inline-size;
-  display:grid;
-  grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);
-  gap:clamp(22px,3vw,56px);
-  align-items:center;
-  margin:0!important;
-  padding:clamp(32px,3.3vw,56px) clamp(26px,3.2vw,58px);
-  min-height:0;
-  border:0;
-  border-radius:0;
-  background:
-    repeating-radial-gradient(ellipse 54% 200% at 109% 130%,transparent 0 23px,#b2ece518 24px,transparent 25px 32px),
-    linear-gradient(112deg,#0a313a 4%,#10464c 64%,#176168);
-  box-shadow:none;
-  color:white;
+/* The programme name, decorative island and national measures form the homepage masthead. */
+#sec-overview {
+  --glance-inset:2.4%;
+  --glance-radius:20px;
+  --glance-pad:clamp(20px,2.35vw,37px);
+  --glance-line:#dce6eb;
 }
-#sec-overview .banner.homepage-banner::before,
+#sec-overview .banner.homepage-banner {
+  position:relative;isolation:isolate;container-type:inline-size;
+  display:block;overflow:hidden;
+  margin:0!important;padding:0;min-height:0;border:0;
+  border-radius:0 0 24px 24px;color:white;box-shadow:none;
+  background:
+    radial-gradient(ellipse 40% 99% at 82% 41%,#0b8b8c99,transparent),
+    radial-gradient(ellipse 80% 65% at 7% 112%,#114f5f,transparent),
+    linear-gradient(115deg,#0a263b 3%,#093746 51%,#075354);
+}
+#sec-overview .banner.homepage-banner::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background:radial-gradient(#8cebdd .88px,transparent 1.1px) center / 19px 19px;
+  mask-image:linear-gradient(90deg,transparent 36%,#000 79%,transparent 110%);
+}
 #sec-overview .banner.homepage-banner::after {display:none}
+#sec-overview .homepage-banner .island-pulse {
+  position:absolute;width:46%;height:auto;right:0;top:45%;mask-image:linear-gradient(90deg,transparent,#000 14%);transform:translateY(-50%);
+  z-index:-1;pointer-events:none;
+}
+#sec-overview .homepage-banner .v2-programme-title {padding:3.2cqw 0 6.6cqw 4.9cqw}
 #sec-overview .banner.homepage-banner .tag {
-  display:flex;gap:12px;align-items:center;color:#b6ebe4;
-  font:700 clamp(11px,1.1cqw,16px)/1.35 'DM Sans',system-ui,sans-serif;
-  text-transform:uppercase;letter-spacing:.14em;
+  display:flex;align-items:center;gap:12px;color:#c4e5e6;
+  font:600 clamp(11px,1cqw,15px)/1.35 'DM Sans',system-ui,sans-serif;
+  text-transform:uppercase;letter-spacing:.18em;
 }
 #sec-overview .banner.homepage-banner .tag::before {
-  content:"";width:32px;height:2px;background:#77d4c7;border-radius:0;
+  content:"";width:30px;height:2px;background:#ffc675;border-radius:2px;
 }
 #sec-overview .banner.homepage-banner h2 {
-  max-width:none;margin:1.25rem 0 0;
-  font:400 6.25cqw/1.01 'Josefin Sans','Century Gothic','Segoe UI',sans-serif;
-  letter-spacing:-.047em;color:#fff;text-wrap:balance;
-  -webkit-text-stroke:.009em;
+  max-width:none;margin:1.15cqw 0 1.35cqw;
+  font:700 5.07cqw/1.085 Manrope,'Segoe UI',sans-serif;
+  letter-spacing:-.037em;word-spacing:.038em;color:#fff;text-wrap:nowrap;
 }
-#sec-overview .homepage-banner .homepage-hero-copy {
-  border-inline-start:1px solid #bbe6e365;
-  padding:8px 0 8px 2.65cqw;min-width:0;
-}
+#sec-overview .banner.homepage-banner h2 span{color:#78eed1}
+#sec-overview .homepage-banner .small-screen-break{display:none}
+#sec-overview .homepage-banner .dashboard-caption{display:flex;align-items:center;gap:1.48cqw}
 #sec-overview .banner.homepage-banner .banner-subtitle {
-  margin:0;color:#fff;letter-spacing:-.04em;
-  font:700 3.25cqw/1.14 Manrope,'Segoe UI',sans-serif;
+  margin:0;color:#ecf7f9;letter-spacing:-.022em;word-spacing:.035em;
+  font:500 2.56cqw/1.19 'DM Sans','Segoe UI',sans-serif;
 }
 #sec-overview .banner.homepage-banner .homepage-live {
-  display:block;background:none;border:0;padding:0;
-  margin:12px 0 0;color:#bfe6e3;
-  font:700 clamp(10px,1cqw,14px)/1.4 'DM Sans',system-ui,sans-serif;letter-spacing:.07em;
+  display:block;border:0;border-left:1px solid #c6dedd55;border-radius:0;
+  margin:0;padding:4px 0 4px 1.48cqw;background:none;color:#b1dbd7;
+  font:600 clamp(10px,.86cqw,13px)/1.36 'DM Sans',system-ui,sans-serif;letter-spacing:.07em;
 }
-#sec-overview .homepage-banner .nyfa-phase1-hero-actions {
-  display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:21px;
+@container (max-width:900px){
+  #sec-overview .homepage-banner .v2-programme-title {padding:4.2cqw 0 8cqw 4.9cqw}
+  #sec-overview .homepage-banner .dashboard-caption {flex-direction:column;align-items:flex-start;gap:9px}
+  #sec-overview .banner.homepage-banner .banner-subtitle {font-size:clamp(21px,3.5cqw,29px)}
+  #sec-overview .banner.homepage-banner .homepage-live {border:0;padding:0}
+  #sec-overview .homepage-banner .island-pulse {width:55%;right:-3%;mask-image:linear-gradient(90deg,transparent 12%,#000 27%)}
+  #sec-overview .banner.homepage-banner h2{margin:2cqw 0}
 }
-#sec-overview .homepage-banner .nyfa-phase1-cta {
-  padding:11px 4px;background:#c7eeea;color:#0c444a;border:1px solid #c7eeea;
-  font:700 clamp(11px,1.06cqw,15px)/1.3 Manrope,system-ui,sans-serif!important;
-  box-shadow:none;white-space:normal;
-}
-#sec-overview .homepage-banner .nyfa-phase1-cta.secondary {background:#0c343d42;color:white;border-color:#9bc9ca}
-#sec-overview .homepage-banner .nyfa-phase1-cta:hover{background:white;color:#0d4146}
-@media(max-width:1000px){
-  #sec-overview .banner.homepage-banner {grid-template-columns:minmax(0,1fr);padding:26px 5.3%;gap:15px}
-  #sec-overview .banner.homepage-banner .tag {font-size:clamp(10px,2.65cqw,13px);letter-spacing:.12em}
-  #sec-overview .banner.homepage-banner .tag::before {width:22px}
-  #sec-overview .banner.homepage-banner h2{font-size:clamp(26px,10.8cqw,64px);margin:14px 0 0;line-height:1.05}
-  #sec-overview .homepage-banner .homepage-hero-copy{padding:14px 0 0;border-inline:0;border-top:1px solid #bbe6e354}
-  #sec-overview .banner.homepage-banner .banner-subtitle{font-size:clamp(24px,7.3cqw,36px)}
-  #sec-overview .banner.homepage-banner .homepage-live{margin-top:5px;font-size:clamp(10px,2.65cqw,12px)}
-  #sec-overview .homepage-banner .nyfa-phase1-hero-actions{margin-top:13px;gap:8px}
-  #sec-overview .homepage-banner .nyfa-phase1-cta{font-size:clamp(11px,3.2cqw,14px)!important;min-height:42px;padding:7px 3px;text-wrap:balance}
+@container (max-width:530px){
+  #sec-overview .homepage-banner .v2-programme-title {padding:6.7cqw 0 11.5cqw 5.6cqw}
+  #sec-overview .banner.homepage-banner .tag{font-size:clamp(9px,2.65cqw,11px);gap:8px;letter-spacing:.13em}
+  #sec-overview .banner.homepage-banner .tag::before{width:19px}
+  #sec-overview .banner.homepage-banner h2{font-size:8.35cqw;line-height:1.085;margin:4.2cqw 0}
+  #sec-overview .homepage-banner .small-screen-break{display:initial}
+  #sec-overview .homepage-banner .island-pulse {width:97%;right:-22%;top:45%;mask-image:linear-gradient(90deg,transparent 36%,#000 49%)}
+  #sec-overview .banner.homepage-banner .banner-subtitle {font-size:clamp(20px,6cqw,28px)}
+  #sec-overview .banner.homepage-banner .homepage-live {font-size:clamp(9px,2.57cqw,11px)}
 }
 .content{max-width:1450px;padding:10px 34px 42px}
 .topbar{height:56px;border-bottom:1px solid #d2c6af;background:#f7f0e1;box-shadow:none}
@@ -4040,53 +4097,114 @@ body {
 #sec-overview .institutional-logo-moh{flex:1 1 45%;border-left:1px solid #dfebe5!important;padding-left:13px!important}
 #sec-overview .institutional-logo-partners{width:auto;flex:1 1 40%;min-width:0;border-left:1px solid #dfebe5;padding-left:12px!important;gap:11px!important}
 #sec-overview .institutional-logo-partner{height:42px!important;flex:1 1 0!important}.institutional-logo-partner .institutional-logo-img{max-height:38px!important}
+#sec-overview .homepage-heading-row,
+#sec-overview .grid5.home-kpis {
+  position:relative;background:#fff;border:0;
+  margin-inline:var(--glance-inset)!important;
+}
 #sec-overview .homepage-heading-row {
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:0!important;padding:clamp(19px,2vw,33px) clamp(20px,2.65vw,45px);
-  background:#fff;border:1px solid #cfdee0;border-top:0;
+  display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:24px;
+  margin-block:-3.4% 0!important;
+  padding:clamp(19px,1.85vw,29px) var(--glance-pad) 0;
+  border-radius:var(--glance-radius) var(--glance-radius) 0 0;
 }
 #sec-overview #glance-title {
-  margin:0;color:#103f46;letter-spacing:-.045em;text-wrap:balance;
-  font:800 clamp(31px,3.1vw,50px)/1.12 Manrope,'Segoe UI',sans-serif!important;
+  margin:0;color:#103346;letter-spacing:-.033em;word-spacing:.035em;text-wrap:balance;
+  font:700 clamp(26px,2.45vw,37px)/1.15 Manrope,'Segoe UI',sans-serif!important;
 }
+#sec-overview .homepage-heading-row .nyfa-phase1-hero-actions {
+  display:flex;align-items:center;gap:clamp(14px,1.7vw,26px);margin:0;flex-wrap:nowrap;
+}
+#sec-overview .homepage-heading-row .nyfa-phase1-cta {
+  padding:0;min-height:42px;color:#325968;background:none;border:0;
+  font:600 clamp(13px,1.05vw,16px)/1.3 'DM Sans',system-ui,sans-serif!important;
+  white-space:nowrap;box-shadow:none;
+}
+#sec-overview .homepage-heading-row .nyfa-phase1-cta:hover {
+  transform:none;color:#006e65;text-decoration:underline;text-underline-offset:4px;
+}
+#sec-overview .homepage-heading-row .nyfa-phase1-cta:focus-visible,
+#sec-overview #cbo-progress:focus-visible{outline:3px solid #3383c1;outline-offset:3px}
 #sec-overview .grid5.home-kpis {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:1px;margin:0 0 19px;border:1px solid #cfdee0;border-top:0;
-  background:#cfdee0;overflow:hidden;border-radius:0 0 13px 13px;
+  gap:0;margin-block:0 23px;padding-block:clamp(25px,2.15vw,35px) clamp(28px,2.55vw,40px);
+  border-radius:0 0 var(--glance-radius) var(--glance-radius);
+  box-shadow:0 15px 23px -14px #0f384828,0 4px 10px -6px #12364114;
 }
 #sec-overview .grid5.home-kpis .metric {
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  min-width:0;min-height:0;gap:14px;container-type:inline-size;
-  padding:clamp(25px,2.2vw,40px) 9px clamp(31px,2.55vw,44px);
-  border:0;border-radius:0;background:#fff;box-shadow:none;
+  --tone:#2f64be;--wash:#e9f1ff;
+  display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;
+  justify-content:center;align-items:center;gap:5px clamp(10px,1.06vw,16px);
+  position:relative;min-width:0;min-height:0;container-type:inline-size;overflow:visible;
+  padding:0 6px;border:0;border-radius:0;background:none;box-shadow:none;
 }
-#sec-overview .grid5.home-kpis .metric:nth-child(2){background:#d9efee}
+#sec-overview .grid5.home-kpis .metric:nth-child(2){--tone:#008172;--wash:#daf6ee}
+#sec-overview .grid5.home-kpis .metric:nth-child(3){--tone:#6952b0;--wash:#efecff}
+#sec-overview .grid5.home-kpis .metric:nth-child(4){--tone:#ab5d13;--wash:#fff1db}
+#sec-overview .grid5.home-kpis .metric+.metric::after{
+  content:"";position:absolute;inset:0 auto 0 0;width:1px;background:var(--glance-line)
+}
 #sec-overview .grid5.home-kpis .metric::before{display:none}
-#sec-overview .grid5.home-kpis .metric:hover{transform:none}
-#sec-overview .grid5.home-kpis .metric-head {display:flex;gap:9px;justify-content:center;align-items:center}
-#sec-overview .grid5.home-kpis svg{flex:none;color:#13796f;width:clamp(18px,8cqw,28px);height:auto}
+#sec-overview .grid5.home-kpis .metric:hover{transform:none;box-shadow:none}
+#sec-overview .grid5.home-kpis .metric-symbol {
+  grid-column:1;grid-row:1/3;display:grid;place-items:center;aspect-ratio:1;
+  width:clamp(42px,19cqw,66px);border-radius:50%;color:var(--tone);background:var(--wash);
+}
+#sec-overview .grid5.home-kpis .metric-symbol svg{width:52%;height:auto}
 #sec-overview .grid5.home-kpis .metric-label {
-  font:700 clamp(14px,6.4cqw,22px)/1.3 Manrope,'Segoe UI',sans-serif;
-  letter-spacing:-.02em;color:#244f56;text-align:center;
+  grid-column:2;grid-row:2;
+  font:500 clamp(13px,5.85cqw,19px)/1.35 'DM Sans','Segoe UI',sans-serif;
+  letter-spacing:-.01em;color:#435e6d;
 }
 #sec-overview .grid5.home-kpis .metric-num {
-  margin:0;color:#123f46;letter-spacing:-.055em;
-  font:800 clamp(34px,21.5cqw,79px)/1.08 Manrope,'Segoe UI',sans-serif;
+  grid-column:2;grid-row:1;margin:0;color:#103346;letter-spacing:-.042em;
+  font:700 clamp(38px,18.5cqw,61px)/1.12 Manrope,'Segoe UI',sans-serif;
   font-variant-numeric:tabular-nums;
 }
-#sec-overview .grid5.home-kpis .metric:nth-child(2) .metric-num{color:#066c65}
+#sec-overview .grid5.home-kpis .metric:nth-child(2) .metric-num{color:#007767}
+#sec-overview #nyfa-photo-banner .npb-stage{border-radius:18px}
 @media(max-width:1000px){
-  #sec-overview .grid5.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
-  #sec-overview .grid5.home-kpis .metric{padding:19px 7px 22px;gap:7px}
-  #sec-overview .grid5.home-kpis .metric-label{font-size:clamp(12px,7.6cqw,18px)}
-  #sec-overview .grid5.home-kpis .metric-head{gap:5px}
-  #sec-overview .grid5.home-kpis .metric-num{font-size:clamp(34px,23cqw,54px)}
-  #sec-overview .homepage-heading-row{padding:17px 15px;gap:9px}
-  #sec-overview #glance-title{font-size:clamp(21px,5.75vw,32px)!important}
+  #sec-overview{--glance-pad:23px;--glance-inset:2.6%}
+  #sec-overview .homepage-heading-row {grid-template-columns:1fr auto;gap:6px;margin-block-start:-4%!important}
+  #sec-overview .homepage-heading-row .homepage-hero-copy{grid-row:2;grid-column:1/-1}
+  #sec-overview .homepage-heading-row .nyfa-phase1-hero-actions{gap:25px}
+  #sec-overview .grid5.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 2.3% 12px;margin-bottom:18px}
+  #sec-overview .grid5.home-kpis .metric{padding:18px 6px;gap:5px 14px}
+  #sec-overview .grid5.home-kpis .metric:nth-child(n+3){border-top:1px solid var(--glance-line)}
+  #sec-overview .grid5.home-kpis .metric:nth-child(3)::after{display:none}
+  #sec-overview .grid5.home-kpis .metric-num{font-size:clamp(34px,18cqw,54px)}
+  #sec-overview .grid5.home-kpis .metric-label{font-size:clamp(13px,5.7cqw,18px)}
+  #sec-overview #glance-title{font-size:clamp(21px,4.2vw,31px)!important}
 }
-@media(max-width:420px){
-  #sec-overview .grid5.home-kpis .metric-head svg{display:none}
-  #sec-overview .homepage-heading-row{padding:16px 12px}
+@media(max-width:550px){
+  #sec-overview{--glance-pad:4%;--glance-inset:2.3%;--glance-radius:15px}
+  #sec-overview .homepage-heading-row{padding-top:15px;margin-block-start:-5%!important}
+  #sec-overview .homepage-heading-row .nyfa-phase1-hero-actions{justify-content:space-between;gap:2px}
+  #sec-overview .homepage-heading-row .nyfa-phase1-cta{font-size:clamp(11px,3.35vw,14px)!important}
+  #sec-overview #glance-title{font-size:clamp(18px,5.5vw,24px)!important}
+  #sec-overview .grid5.home-kpis .metric{display:flex;flex-direction:column;gap:3px;padding:13px 2px}
+  #sec-overview .grid5.home-kpis .metric-symbol{width:clamp(30px,22cqw,38px);margin-bottom:2px}
+  #sec-overview .grid5.home-kpis .metric-num{order:2;font-size:clamp(30px,23.3cqw,46px)}
+  #sec-overview .grid5.home-kpis .metric-label{order:3;font-size:clamp(12px,8.25cqw,15px);text-align:center}
+  #sec-overview #nyfa-photo-banner .npb-stage{border-radius:13px}
+  #sec-overview .grid5.home-kpis{padding-block:3px 10px}
+}
+/* Keep the full source timestamp readable beside the narrower tablet navigation. */
+@media (min-width:521px) and (max-width:1000px) {
+  .topbar:has(+ .content #sec-overview.active) {
+    display:grid;grid-template-columns:1fr auto auto auto;
+    height:auto!important;min-height:61px;gap:3px 10px;padding-block:7px 9px;
+  }
+  .topbar:has(+ .content #sec-overview.active) .right-head {display:contents}
+  .topbar:has(+ .content #sec-overview.active) .syncpill {
+    grid-column:1/-1;grid-row:2;justify-self:center;padding:2px;
+    font-size:12px!important;line-height:1.35;border:0;background:none;
+  }
+}
+@media (min-width:1001px) and (max-width:1160px){
+  .topbar:has(+ .content #sec-overview.active) .right-head {gap:9px}
+  .topbar:has(+ .content #sec-overview.active) .syncpill {max-width:320px;font-size:12px!important;padding:4px 10px}
+  .topbar:has(+ .content #sec-overview.active) .refresh {white-space:nowrap}
 }
 #sec-overview .home-progress {
   background: #d4e4d6 !important;
@@ -4143,8 +4261,13 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c08
 }
 /* CBO comparison dialog and homepage button */
 #sec-overview .cbo-links{display:flex;align-items:center;gap:8px}
-#sec-overview #cbo-progress{display:inline-flex;align-items:center;gap:8px;background:#125f5c;color:white;padding:12px 16px;font-size:15px!important;white-space:nowrap;scroll-margin-top:82px}
-#sec-overview #cbo-progress:hover{background:#103f46}
+#sec-overview #cbo-progress {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:#086e67;border:1px solid #086e67;color:#fff;
+  padding:11px 17px;white-space:nowrap;scroll-margin-top:82px;
+  font:700 clamp(13px,1.08vw,16px)/1.3 'DM Sans',system-ui,sans-serif!important;border-radius:24px!important;
+}
+#sec-overview #cbo-progress:hover{background:#07544f;border-color:#07544f}
 #cbo-dialog{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#123f46;box-shadow:0 20px 72px #031e2961;overflow:hidden}
 #cbo-dialog:not([open]){display:none}
 #cbo-dialog[open]{display:flex;flex-direction:column}

@@ -28,11 +28,22 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
     try:
         page.goto(base,wait_until='domcontentloaded',timeout=45000)
         page.wait_for_function("document.querySelector('#dashboardSource')?.textContent.includes('PUBLISHED PROGRAMME DATA')",timeout=25000)
-        # Compare with published display strings; never accept demo, blank or phantom counts.
+        # Verify the four homepage measures and the separate presentation count.
+        home = page.locator('#sec-overview .home-kpis')
+        ids = home.locator('.metric-num').evaluate_all('nodes => nodes.map(node => node.id)')
+        if ids != ['kTargetYouth', 'kYouthTrained', 'kCompleted', 'kCoverage']:
+            raise AssertionError(f'Unexpected homepage measures: {ids}')
+        if not all(home.locator('#'+element).is_visible() for element in ids):
+            raise AssertionError('Missing visible homepage measure')
         expected=page.evaluate("""async () => { const r=await fetch('./dashboard-snapshot.json',{cache:'no-store'}); return (await r.json()).data.dashboard.metrics; }""")
         for element,metric in [('kTargetYouth','targetYouth'),('kYouthTrained','youthTrained'),('kCompleted','completedSessions'),('kScheduled','scheduledSessions')]:
             value=expected[metric]['display']
             if str(value).strip() in ('','—','None'): raise AssertionError('Published KPI display missing')
+            # Only the plain integer counts on the homepage get thousands separators.
+            label = str(value)
+            if (element in ('kTargetYouth', 'kYouthTrained', 'kCompleted')
+                    and label.isascii() and label.isdigit() and not label.startswith('0')):
+                value = format(int(label), ',')
             page.wait_for_function("([id,v])=>document.getElementById(id)?.textContent.trim()===String(v).trim()",arg=[element,value],timeout=15000)
         if not mobile:
             with page.expect_response(lambda r: 'dashboard-snapshot.json' in r.url and r.status==200,timeout=20000):
