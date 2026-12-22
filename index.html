@@ -915,7 +915,7 @@
     <p id="cbo-note">Waiting for programme data…</p>
     <p class="cbo-definition">Completion is calculated as completed sessions divided by total sessions. Undated plans are excluded.</p>
     <details><summary>Sources and district assignments</summary>
-      <p>Scheduled sessions have a date in the Master Schedule and no recorded completion, including past dates awaiting confirmation. This excludes undated, cancelled and postponed sessions. Completed sessions and youth trained come from verified reporting records across all dates.</p>
+      <p>“Not yet completed” counts sessions with a date in the Master Schedule and no recorded completion. This includes past dates awaiting confirmation and excludes cancelled or postponed sessions. Completed sessions and youth trained come from verified reporting records across all dates.</p>
       <p>Recorded CBOs take priority. For blank entries, Ratnapura is assigned to SLSM and Batticaloa, Galle, Matale, Mullaitivu and Puttalam to St John. Other unmatched entries remain unassigned.</p>
       <p id="cbo-assignments"></p>
       <p>Average attendance is youth trained per completed session. A dash means the figure is unavailable or the denominator is zero.</p>
@@ -1611,7 +1611,7 @@ function cboSummary(payload) {
     derived.completed=registerFallback;
     haveCompleted=true;
   }
-  if(!haveSchedule)notes.push('Scheduled sessions cannot yet be reconciled by CBO.');
+  if(!haveSchedule)notes.push('The counts for “Not yet completed” could not be verified by CBO.');
   if(!haveCompleted)notes.push('Verified completion figures by CBO are unavailable.');
   if(!haveYouth)notes.push('Complete attendance by CBO is unavailable.');
   rows.forEach(function(r){
@@ -1650,7 +1650,7 @@ function renderCboProgress(){
   append(head,'th','Measure').scope='col';
   result.rows.forEach(function(r){append(head,'th',r.name,'cbo-'+r.key).scope='col'});
   var body=append(table,'tbody');
-  [['total','Total sessions'],['scheduled','Scheduled'],['completed','Completed'],
+  [['total','Total sessions'],['completed','Completed'],['scheduled','Not yet completed'],
    ['rate','Completion'],['youth','Youth trained'],['average','Average attendance']].forEach(function(field){
     var key=field[0],line=append(body,'tr',null,'cbo-'+key);
     append(line,'th',field[1]).scope='row';
@@ -1666,7 +1666,7 @@ function renderCboProgress(){
   });
   note.textContent=result.notes.join(' ');
   if(result.fromSchedule||result.fromReporting){
-    rule.textContent='District assignments supplied the CBO for '+result.fromSchedule+' scheduled and '+result.fromReporting+' completed sessions with blank CBO fields.';
+    rule.textContent='For blank CBO fields, district assignments were used for '+result.fromReporting+' sessions marked “Completed” and '+result.fromSchedule+' marked “Not yet completed”.';
   }
 }
 
