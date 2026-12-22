@@ -1,7 +1,5 @@
-/* NYFA District Album Gallery v2 — uses the existing Drive/Apps Script gallery API.
- * Replaces the on-screen individual-photo list with one collage cover per district.
- * Does not change Google Drive, the Apps Script API, or dashboard data.
- */
+/* NYFA district albums. Only the existing approved gallery feed is used.
+ * Fixed-ratio previews keep the grid even. The viewer always shows the complete photo. */
 (function () {
   'use strict';
 
@@ -11,81 +9,87 @@
 
     var css = document.createElement('style');
     css.textContent = `
-      #sec-gallery.nyfa-albums-enabled .nyg-tools,
-      #sec-gallery.nyfa-albums-enabled #nyg-grid,
-      #sec-gallery.nyfa-albums-enabled #nyg-message,
-      #sec-gallery.nyfa-albums-enabled #nyg-more { display: none !important; }
-      #nyfa-albums-v2 { margin-top: 18px; color: #1d3447; }
-      #nyfa-albums-v2 .na-toolbar { display: flex; flex-wrap: wrap; align-items: center;
-        justify-content: space-between; gap: 12px; margin: 14px 0 20px; }
-      #nyfa-albums-v2 .na-title { font-size: 17px; font-weight: 800; }
-      #nyfa-albums-v2 .na-description { font-size: 12px; color: #5d7385; margin-top: 3px; }
-      #nyfa-albums-v2 .na-actions { display: flex; gap: 9px; flex-wrap: wrap; }
-      #nyfa-albums-v2 button { font: inherit; cursor: pointer; }
-      #nyfa-albums-v2 .na-action { background: #fff; color: #1b486d; font-size: 13px;
-        font-weight: 700; padding: 10px 14px; border: 1px solid #cad7e2; border-radius: 10px; }
-      #nyfa-albums-v2 .na-action:hover { background: #f3f8fc; }
-      #nyfa-albums-v2 [hidden] { display: none !important; }
-      #nyfa-albums-v2 .na-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
-      #nyfa-albums-v2 .na-card { min-width:0; display: flex; flex-direction: column; padding:0;
-        overflow: hidden; text-align: left; background: #fff; color: #1c3447;
-        border: 1px solid #dce6ee; border-radius: 18px; box-shadow: 0 5px 18px #183e520b;
-        transition: transform .15s, box-shadow .15s; }
-      #nyfa-albums-v2 .na-card:hover { transform: translateY(-3px); box-shadow: 0 12px 27px #183e521b; }
-      #nyfa-albums-v2 .na-card:focus-visible, #nyfa-albums-v2 .na-action:focus-visible { outline: 3px solid #176da8; outline-offset: 3px; }
-      #nyfa-albums-v2 .na-collage { aspect-ratio: 1.48; display: grid; min-width:0;
-        grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr));
-        gap: 3px; background: #d9e4ec; overflow:hidden; }
-      #nyfa-albums-v2 .na-collage img { display:block; width:100%; height:100%; min-width:0;
-        min-height:0; object-fit: cover; background:#e2eaf0; }
-      #nyfa-albums-v2 .na-collage.na-count-1 img:first-child { grid-column: 1 / 3; grid-row: 1 / 3; }
-      #nyfa-albums-v2 .na-collage.na-count-2 img { grid-row: 1 / 3; }
-      #nyfa-albums-v2 .na-collage.na-count-3 img:first-child { grid-row: 1 / 3; }
-      #nyfa-albums-v2 .na-caption { display:flex; justify-content:space-between; align-items:center;
-        gap:10px; padding: 15px 15px 17px; }
-      #nyfa-albums-v2 .na-caption strong { font-size:15px; font-weight:800; }
-      #nyfa-albums-v2 .na-caption span { font-size:12px; color:#617c90; white-space:nowrap; }
-      #nyfa-albums-v2 .na-photo-preview { aspect-ratio:4/3; display:block; width:100%;
-        height:auto; object-fit:contain; padding:7px; background:#f5f7fa; box-sizing:border-box; }
-      #nyfa-albums-v2 .na-message { padding: 35px 18px; text-align:center;
-        border: 1px dashed #c8d7e4; border-radius: 14px; background:#f8fafc;
-        color:#526c7f; font-size: 14px; }
-      #nyfa-album-modal-v2 { position:fixed; inset:0; z-index:8000; display:none;
-        align-items:center; justify-content:center; background:rgba(6,16,27,.95);
-        padding: 55px 62px; box-sizing:border-box; }
-      #nyfa-album-modal-v2.na-open { display:flex; }
-      #nyfa-album-modal-v2 img { display:block; max-width:100%; max-height:calc(100dvh - 120px); object-fit:contain; }
-      #nyfa-album-modal-v2 .na-modal-btn { position:absolute; border:none; border-radius:11px;
-        padding:8px 14px; font-size:24px; line-height:1.2; background:#fff; color:#243b4f; cursor:pointer; }
-      #nyfa-album-modal-v2 .na-close { right:18px; top:16px; }
-      #nyfa-album-modal-v2 .na-prev { left:12px; top:50%; transform:translateY(-50%); }
-      #nyfa-album-modal-v2 .na-next { right:12px; top:50%; transform:translateY(-50%); }
-      #nyfa-album-modal-v2 .na-modal-caption { position:absolute; bottom:14px; left:18px;
-        right:18px; color:#fff; text-align:center; font-size:13px; }
-      @media(max-width:900px){#nyfa-albums-v2 .na-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-      @media(max-width:560px){#nyfa-albums-v2 .na-grid{gap:11px;}
-        #nyfa-albums-v2 .na-caption{padding:10px;align-items:flex-start;flex-direction:column;gap:4px;}
-        #nyfa-albums-v2 .na-caption strong{font-size:13px;}
-        #nyfa-album-modal-v2{padding:54px 46px;}}
+      #sec-gallery.nyfa-albums-enabled :is(.nyg-hero,.nyg-tools,#nyg-grid,#nyg-message,#nyg-more),
+      #nyfa-albums-v2 [hidden],#nyfa-album-modal-v2 [hidden]{display:none!important}
+      #nyfa-albums-v2{color:#103a41;margin:12px auto 36px;container-type:inline-size}
+      #nyfa-albums-v2 .na-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0 22px}
+      #nyfa-albums-v2 .na-title{margin:0;color:#103a41;font:400 clamp(32px,3.8vw,52px)/1.08 'Josefin Sans','Century Gothic',Manrope,sans-serif;letter-spacing:-.025em;scroll-margin-top:12px}
+      #nyfa-albums-v2 .na-description{font-size:14px;color:#48646a;margin:6px 0 0}
+      #nyfa-albums-v2 .na-actions{display:flex;align-items:center;gap:14px}
+      #nyfa-albums-v2 button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+      #nyfa-albums-v2 .na-action{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:42px;padding:0 12px;font-size:14px;font-weight:650;color:#12615d}
+      #nyfa-albums-v2 .na-action:hover{text-decoration:underline;text-underline-offset:4px}
+      #nyfa-albums-v2 .na-action svg{width:18px;height:18px;flex:none}
+      #nyfa-albums-v2 .na-grid{display:grid;gap:25px 20px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+      #nyfa-albums-v2 .na-card{display:block;min-width:0;width:100%;text-align:left;border-radius:12px}
+      #nyfa-albums-v2 .na-image{
+        position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:4/3;
+        border-radius:12px;background:#d4e1e4;box-shadow:0 2px 6px #11343b0c
+      }
+      #nyfa-albums-v2 .na-image img{
+        position:absolute;inset:0;width:100%;height:100%;display:block;
+        object-fit:cover;object-position:50% 32%;transition:transform .35s ease
+      }
+      #nyfa-albums-v2 .na-caption{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 1px 0}
+      #nyfa-albums-v2 .na-caption strong{font:700 17px/1.3 Manrope,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+      #nyfa-albums-v2 .na-caption span{font-size:13px;color:#48646a;white-space:nowrap;font-variant-numeric:tabular-nums}
+      #nyfa-albums-v2 .na-grid.na-pictures{gap:12px}
+      #nyfa-albums-v2 .na-message{padding:38px 12px;text-align:center;color:#3e6369;background:#fff;border-radius:12px}
+      #nyfa-album-modal-v2{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;background:#04151af7;padding:58px 60px;box-sizing:border-box}
+      #nyfa-album-modal-v2.na-open{display:flex}
+      #nyfa-album-modal-v2 img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);object-fit:contain;touch-action:pan-y pinch-zoom}
+      #nyfa-album-modal-v2 .na-modal-btn{position:absolute;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;padding:0;background:transparent;color:#fff;cursor:pointer}
+      #nyfa-album-modal-v2 .na-modal-btn:hover{background:#ffffff24}
+      #nyfa-album-modal-v2 svg{width:25px;height:25px}
+      #nyfa-album-modal-v2 .na-close{right:13px;top:9px}
+      #nyfa-album-modal-v2 .na-prev{left:8px;top:50%;transform:translateY(-50%)}
+      #nyfa-album-modal-v2 .na-next{right:8px;top:50%;transform:translateY(-50%)}
+      #nyfa-album-modal-v2 .na-modal-caption{position:absolute;bottom:18px;left:15px;right:15px;color:#fff;text-align:center;font-size:14px}
+      @media(hover:hover){
+        #nyfa-albums-v2 .na-card:hover .na-image img{transform:scale(1.035)}
+        #nyfa-albums-v2 .na-card:hover .na-caption strong{color:#06796c}
+      }
+      @container(max-width:1060px){#nyfa-albums-v2 .na-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @container(max-width:740px){
+        #nyfa-albums-v2 .na-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+        #nyfa-albums-v2 .na-toolbar{gap:10px;padding:4px 0 16px}
+        #nyfa-albums-v2 .na-title{font-size:32px}
+        #nyfa-albums-v2 .na-caption{padding-top:8px}
+        #nyfa-albums-v2 .na-caption strong{font-size:15px}
+        #nyfa-albums-v2 .na-description,#nyfa-albums-v2 .na-caption span{font-size:13px}
+        #nyfa-albums-v2 .na-actions{gap:3px}
+        #nyfa-albums-v2 .na-action{padding:0 7px;font-size:13px}
+        #nyfa-albums-v2 #na-refresh{width:42px}
+        #nyfa-albums-v2 #na-refresh span{display:none}
+      }
+      @container(max-width:520px){
+        #nyfa-albums-v2 .na-caption{flex-direction:column;gap:2px;align-items:flex-start}
+        #nyfa-albums-v2 .na-image{border-radius:9px}
+        #nyfa-albums-v2 .na-grid.na-pictures{gap:9px}
+      }
+      @media(max-width:650px){
+        #nyfa-album-modal-v2{padding:58px 0 68px}
+        #nyfa-album-modal-v2 .na-prev,#nyfa-album-modal-v2 .na-next{top:auto;bottom:8px;transform:none;z-index:1}
+        #nyfa-album-modal-v2 .na-modal-caption{left:56px;right:56px;bottom:20px;font-size:13px}
+      }
+      @media(prefers-reduced-motion:reduce){#nyfa-albums-v2 .na-image img{transition:none}}
     `;
     document.head.appendChild(css);
 
     var ui = document.createElement('div');
     ui.id = 'nyfa-albums-v2';
-    ui.innerHTML = `
-      <div class="na-toolbar">
-        <div>
-          <div id="na-heading" class="na-title">District photo albums</div>
-          <div id="na-subtitle" class="na-description">Select a district to explore training photographs</div>
-        </div>
-        <div class="na-actions">
-          <button id="na-back" class="na-action" type="button" hidden>← All districts</button>
-          <button id="na-refresh" class="na-action" type="button">↻ Refresh gallery</button>
-        </div>
-      </div>
-      <div id="na-grid" class="na-grid"></div>
-      <div id="na-message" class="na-message">Loading district albums…</div>
-    `;
+    section.setAttribute('aria-labelledby','na-heading');
+    function symbol(path) {
+      return '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+    }
+    ui.innerHTML = '<div class="na-toolbar">' +
+      '<div><h2 id="na-heading" tabindex="-1" class="na-title">Photo gallery</h2>' +
+      '<div id="na-subtitle" aria-live="polite" class="na-description"></div></div>' +
+      '<div class="na-actions"><button id="na-back" class="na-action" type="button" hidden>' +
+      symbol('M20 12H4m7-7-7 7 7 7') + 'All districts</button>' +
+      '<button id="na-refresh" type="button" class="na-action" aria-label="Refresh gallery" title="Refresh gallery">' +
+      symbol('M20 5v6h-6m6 0A8 8 0 1 0 18 17') + '<span>Refresh</span></button></div></div>' +
+      '<div id="na-grid" class="na-grid"></div><div id="na-message" role="status" class="na-message">Loading district albums…</div>';
     section.appendChild(ui);
     section.classList.add('nyfa-albums-enabled');
 
@@ -95,17 +99,17 @@
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', 'First aid training photograph');
     modal.innerHTML = `
-      <button type="button" id="na-close" class="na-modal-btn na-close" aria-label="Close photograph">×</button>
-      <button type="button" id="na-prev" class="na-modal-btn na-prev" aria-label="Previous photograph">‹</button>
+      <button type="button" id="na-close" class="na-modal-btn na-close" aria-label="Close photograph">${symbol("M6 6l12 12M6 18 18 6")}</button>
+      <button type="button" id="na-prev" class="na-modal-btn na-prev" aria-label="Previous photograph">${symbol("M15 4l-8 8 8 8")}</button>
       <img id="na-large" alt="Training programme photograph">
-      <button type="button" id="na-next" class="na-modal-btn na-next" aria-label="Next photograph">›</button>
-      <div id="na-modal-caption" class="na-modal-caption"></div>
+      <button type="button" id="na-next" class="na-modal-btn na-next" aria-label="Next photograph">${symbol("M9 4l8 8-8 8")}</button>
+      <div id="na-modal-caption" class="na-modal-caption" aria-live="polite"></div>
     `;
     document.body.appendChild(modal);
 
     function el(id) { return document.getElementById(id); }
     var pictures = [], districts = [], currentKey = '', active = [], selected = 0;
-    var loadedAt = 0, loading = false, lockedScroll = '';
+    var loadedAt = 0, loading = false, lockedScroll = '', opener = null;
     var REFRESH_AFTER = 2 * 60 * 1000;
 
     function districtKey(name) {
@@ -153,49 +157,48 @@
       var sub = document.createElement('span'); sub.textContent = summary;
       foot.append(title, sub); card.appendChild(foot);
     }
+    function addTile(photo, name, count, onClick) {
+      var card = document.createElement('button');
+      card.type='button'; card.className='na-card';
+      var album = count != null;
+      var summary = album ? (count + (count===1 ? ' photo' : ' photos')) : '';
+      card.setAttribute('aria-label', album ? 'Open ' + name + ' album, ' + summary : 'View ' + name);
+      var frame = document.createElement('div');
+      frame.className='na-image';
+      frame.appendChild(imgFor(photo));
+      card.appendChild(frame);
+      if (album) caption(card,name,summary);
+      card.addEventListener('click',onClick);
+      el('na-grid').appendChild(card);
+    }
     function render() {
-      el('na-grid').replaceChildren();
-      el('na-message').hidden = true;
-      el('na-back').hidden = !currentKey;
-      if (!pictures.length) {
-        el('na-heading').textContent = 'District photo albums';
-        el('na-subtitle').textContent = '';
-        message('No approved photographs found in the recognised district folders.');
+      var grid=el('na-grid');
+      grid.replaceChildren();
+      el('na-message').hidden=true;
+      var district=districts.find(function(d){return d.key===currentKey;});
+      currentKey=district?district.key:'';
+      el('na-back').hidden=!district;
+      grid.classList.toggle('na-pictures',!!district);
+      el('na-heading').textContent=district?district.label:'Photo gallery';
+      active=district?district.photos:[];
+      var total=district?active.length:pictures.length;
+      el('na-subtitle').textContent=(district?'':districts.length+(districts.length===1?' district · ':' districts · ')) +
+        total+(total===1?' photograph':' photographs');
+      if(!pictures.length){message('No photographs have been published yet.');return;}
+      if(!district) {
+        districts.forEach(function(d){
+          // One uniform cover per district, regardless of the original camera orientation.
+          addTile(d.photos[d.photos.length-1],d.label,d.photos.length,function(){
+            currentKey=d.key;render();el('na-heading').focus({preventScroll:true});el('na-heading').scrollIntoView({block:'nearest'});
+          });
+        });
         return;
       }
-      if (!currentKey) {
-        el('na-heading').textContent = 'District photo albums';
-        el('na-subtitle').textContent = districts.length + ' districts · ' + pictures.length + ' photographs';
-        districts.forEach(function(d) {
-          var card = document.createElement('button');
-          card.type = 'button'; card.className = 'na-card';
-          card.setAttribute('aria-label', 'Open ' + d.label + ' album with ' + d.photos.length + ' photographs');
-          var gallery = document.createElement('div');
-          var tiles = d.photos.slice(-4).reverse();
-          gallery.className = 'na-collage na-count-' + tiles.length;
-          tiles.forEach(function(p) { gallery.appendChild(imgFor(p)); });
-          card.appendChild(gallery);
-          caption(card, d.label, d.photos.length + ' photo' + (d.photos.length === 1 ? '' : 's') + ' ›');
-          card.addEventListener('click', function(){ currentKey = d.key; render(); });
-          el('na-grid').appendChild(card);
+      active.forEach(function(p,i){
+        addTile(p,district.label+' photo '+(i+1),null,function(event){
+          selected=i;opener=event.currentTarget;openModal();
         });
-      } else {
-        var district = districts.find(function(d){ return d.key === currentKey; });
-        if (!district) { currentKey = ''; render(); return; }
-        active = district.photos;
-        el('na-heading').textContent = district.label + ' photos';
-        el('na-subtitle').textContent = active.length + ' photographs · Click to view fullscreen';
-        active.forEach(function(p, i) {
-          var card = document.createElement('button');
-          card.type = 'button'; card.className = 'na-card';
-          card.setAttribute('aria-label', 'View ' + district.label + ' photo ' + (i+1));
-          var img = imgFor(p); img.className = 'na-photo-preview';
-          card.appendChild(img);
-          caption(card, 'Photo ' + (i+1), 'View photograph ↗');
-          card.addEventListener('click', function(){ selected = i; openModal(); });
-          el('na-grid').appendChild(card);
-        });
-      }
+      });
     }
     function load(force) {
       if (loading) return;
@@ -204,12 +207,12 @@
       message('Loading district photo albums…');
       if (!(window.google && google.script && google.script.run)) {
         loading = false;
-        message('The Google Drive photo connection is unavailable. Check bridge.js.');
+        message('The photo gallery is temporarily unavailable. Please try again later.');
         return;
       }
       google.script.run.withSuccessHandler(function(data){
         loading = false;
-        pictures = Array.isArray(data && data.photos) ? data.photos : [];
+        pictures = Array.isArray(data && data.photos) ? data.photos.filter(function(p){return p && p.id;}) : [];
         loadedAt = Date.now(); group(); render();
       }).withFailureHandler(function(err){
         loading = false;
@@ -219,6 +222,7 @@
     function openModal() {
       if (!active.length) return;
       var p = active[selected];
+      el('na-prev').hidden=el('na-next').hidden=active.length<2;
       el('na-large').dataset.fallbackDone = '';
       el('na-large').src = p.full || p.thumb || '';
       el('na-large').alt = 'First aid training photograph from ' + (p.district || 'Sri Lanka');
@@ -232,15 +236,21 @@
       modal.classList.remove('na-open');
       el('na-large').removeAttribute('src');
       document.body.style.overflow = lockedScroll;
+      if(opener && opener.isConnected) opener.focus({preventScroll:true});
     }
     function move(delta) {
-      if (!active.length) return;
+      if (active.length < 2) return;
       selected = (selected + delta + active.length) % active.length;
       el('na-large').dataset.fallbackDone = '';
       el('na-large').src = active[selected].full || active[selected].thumb || '';
       el('na-modal-caption').textContent = 'Photo ' + (selected + 1) + ' of ' + active.length;
     }
-    el('na-back').addEventListener('click', function(){ currentKey = ''; render(); });
+    el('na-back').addEventListener('click', function(){
+      var i=districts.findIndex(function(d){return d.key===currentKey;});
+      currentKey='';render();
+      var cover=el('na-grid').children[i];
+      if(cover)cover.focus();
+    });
     el('na-refresh').addEventListener('click', function(){ load(true); });
     el('na-large').addEventListener('error', function(){
       if (this.dataset.fallbackDone || !active[selected]) return;
@@ -249,7 +259,7 @@
       var photoId = active[selected].id;
       if (window.google && google.script && google.script.run) {
         google.script.run.withSuccessHandler(function(source) {
-          if (source && active[selected] && active[selected].id === photoId) target.src = source;
+          if (source && modal.classList.contains('na-open') && active[selected] && active[selected].id === photoId) target.src = source;
         }).withFailureHandler(function() {}).nyfaGalleryThumbnail(photoId);
       }
     });
@@ -259,10 +269,25 @@
     modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
     document.addEventListener('keydown', function(e){
       if (!modal.classList.contains('na-open')) return;
+      if(e.key==='Tab'){
+        var buttons=Array.from(modal.querySelectorAll('button:not([hidden])'));
+        var index=buttons.indexOf(document.activeElement);
+        e.preventDefault();
+        buttons[(index+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+      }
       if (e.key === 'Escape') closeModal();
       if (e.key === 'ArrowLeft') move(-1);
       if (e.key === 'ArrowRight') move(1);
     });
+
+    var swipe;
+    el('na-large').addEventListener('touchstart',function(e){swipe=e.touches.length===1?e.touches[0]:null;},{passive:true});
+    el('na-large').addEventListener('touchend',function(e){
+      if(!swipe || !e.changedTouches.length || active.length<2)return;
+      var dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
+      swipe=null;
+      if(Math.abs(dx)>50 && Math.abs(dx)>1.5*Math.abs(dy))move(dx<0?1:-1);
+    },{passive:true});
 
     // Works with the existing sidebar, mobile navigation, and delayed gallery insertion.
     document.addEventListener('click', function(e){
@@ -270,7 +295,6 @@
       if (target) load(false);
     });
     if (section.classList.contains('active')) load(true);
-    console.info('NYFA district album gallery v2 activated');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
