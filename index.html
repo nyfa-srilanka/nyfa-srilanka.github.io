@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://nyfa-srilanka.github.io/nyfa-share.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -300,8 +301,6 @@
   .home-kpis .metric-num{font-size:clamp(23px,7vw,29px);margin:15px 0 5px}
   .home-kpis .metric-foot{font-size:10px;line-height:1.32}
   .home-kpis .metric-icon{width:27px;height:27px;flex:none;font-size:15px}
-  .home-kpis .metric:nth-child(5){grid-column:span 2;min-height:94px}
-  .home-kpis .metric:nth-child(5) .metric-num{margin:5px 0 3px}
   .homepage-heading-row{align-items:flex-start;gap:10px}
   .homepage-heading-row h3{font-size:17px}
   .homepage-heading-row .mini-button{font-size:10px;max-width:136px;white-space:normal;text-align:center;line-height:1.4;padding:9px 7px;min-height:44px}
@@ -881,24 +880,34 @@
   <!-- 01 Ministry of Health programme banner -->
   <div class="banner homepage-banner">
     <div class="v2-programme-title">
-      <div class="tag">MINISTRY OF HEALTH · SRI LANKA</div>
-      <h2>National Youth<br>First Aid Programme</h2>
+      <div class="tag">Ministry of Health · Sri Lanka</div>
+      <h2>National Youth <br>First Aid Programme</h2>
     </div>
     <div class="homepage-hero-copy">
-      <p class="banner-subtitle">National dashboard</p>
-      <p class="banner-detail">Training delivery and programme reach across Sri Lanka.</p>
+      <p class="banner-subtitle">National Dashboard</p>
       <span class="homepage-live" id="modeTag">Connecting to Google Sheets…</span>
     </div>
   </div>
 
-  <!-- 02 Five national KPIs from the Dashboard worksheet -->
-  <div class="homepage-heading-row"><div><span class="eyebrow">National snapshot</span><h3>Programme at a glance</h3></div><div class="cbo-links"><button type="button" id="cbo-progress" class="mini-button" aria-haspopup="dialog" aria-controls="cbo-dialog"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5m6 5V4m6 12V8"/></svg>CBO progress</button><button type="button" class="mini-button" data-jump="districts">Explore district performance ↗</button></div></div>
-  <div class="grid5 home-kpis">
-    <div class="metric"><div class="metric-head"><div class="metric-label">Target youth</div><div class="metric-icon">◎</div></div><div class="metric-num" id="kTargetYouth">—</div><div class="metric-foot">Target defined in Dashboard</div></div>
-    <div class="metric"><div class="metric-head"><div class="metric-label">Youth trained</div><div class="metric-icon">♧</div></div><div class="metric-num" id="kYouthTrained">—</div><div class="metric-foot">Actual reported attendance</div></div>
-    <div class="metric"><div class="metric-head"><div class="metric-label">Sessions completed</div><div class="metric-icon">✓</div></div><div class="metric-num" id="kCompleted">—</div><div class="metric-foot">From programme completion records</div></div>
-    <div class="metric accent-metric"><div class="metric-head"><div class="metric-label">Youth target reached</div><div class="metric-icon">↗</div></div><div class="metric-num" id="kCoverage">—</div><div class="metric-foot">National progress toward target</div></div>
-    <div class="metric"><div class="metric-head"><div class="metric-label">Scheduled sessions</div><div class="metric-icon">▦</div></div><div class="metric-num" id="kScheduled">—</div><div class="metric-foot">Dated, uncompleted Master Schedule entries</div></div>
+  <!-- 02 Four national measures from the Dashboard worksheet -->
+  <div class="homepage-heading-row"><h3 id="glance-title">Programme at a glance</h3><div class="cbo-links"><button type="button" id="cbo-progress" class="mini-button" aria-haspopup="dialog" aria-controls="cbo-dialog"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5m6 5V4m6 12V8"/></svg>CBO progress</button></div></div>
+  <div class="grid5 home-kpis" role="group" aria-labelledby="glance-title">
+    <div class="metric">
+      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.35"/></svg><span class="metric-label">Target youth</span></div>
+      <div class="metric-num" id="kTargetYouth">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.4A4.6 4.6 0 0 1 7.1 14h3.8a4.6 4.6 0 0 1 4.6 4.6V20M16 4.7a3.5 3.5 0 0 1 0 6.7M21.5 20v-1.4a4.6 4.6 0 0 0-3.3-4.4"/></svg><span class="metric-label">Youth trained</span></div>
+      <div class="metric-num" id="kYouthTrained">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M7.5 2.5v4M16.5 2.5v4M3 9.5h18M8.5 15.25l2.3 2.25 4.9-5"/></svg><span class="metric-label">Sessions completed</span></div>
+      <div class="metric-num" id="kCompleted">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6.5-6.5 4 4L21 7M14.5 7H21v6.5"/></svg><span class="metric-label">Youth target reached</span></div>
+      <div class="metric-num" id="kCoverage">—</div>
+    </div>
   </div>
 
   <!-- 03 National training progress -->
@@ -1373,6 +1382,9 @@ nav.addEventListener('click',function(){if(!sec.classList.contains('nyfa-albums-
 </script>
 
 <script src="./training-calendar.js"></script>
+
+<!-- This value is mounted only in the separate full-screen presentation. -->
+<div id="kScheduled" class="nyfa-pres-kpi-value" hidden>—</div>
 
 <dialog id="cbo-dialog" aria-labelledby="cbo-heading">
   <header class="cbo-dialog-header">
@@ -3749,14 +3761,17 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       {id:'kYouthTrained',label:'Youth trained',hint:'Reported trainee attendance',accent:true},
       {id:'kCompleted',label:'Sessions completed',hint:'Confirmed completion records'},
       {id:'kCoverage',label:'Target achieved',hint:'Trained ÷ programme target',accent:true},
-      {id:'kScheduled',label:'Scheduled sessions',hint:'Dated sessions not confirmed completed'}
+      {value:get('kScheduled'),label:'Scheduled sessions',hint:'Dated sessions not confirmed completed'}
     ];
     var kpis=get('nyfa-pres-kpis');
     specs.forEach(function(spec){
       var card=node('div','nyfa-pres-kpi');
       if(spec.accent)card.setAttribute('data-accent','true');
       card.appendChild(node('div','nyfa-pres-kpi-label',spec.label));
-      var value=node('div','nyfa-pres-kpi-value','—');value.dataset.sourceId=spec.id;card.appendChild(value);
+      var value=spec.value||node('div','nyfa-pres-kpi-value','—');
+      if(spec.id)value.dataset.sourceId=spec.id;
+      card.appendChild(value);
+      value.hidden=false;
       card.appendChild(node('div','nyfa-pres-kpi-help',spec.hint));kpis.appendChild(card);
     });
 
@@ -3922,7 +3937,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     document.addEventListener('fullscreenchange',function(){
       if(state.active&&state.fullscreen&&!document.fullscreenElement)stop();
     });
-    ['kTargetYouth','kYouthTrained','kCompleted','kCoverage','kScheduled','progressPct',
+    ['kTargetYouth','kYouthTrained','kCompleted','kCoverage','progressPct',
      'progressTrained','progressTarget','dashboardSource','syncState','dpChart','dpInsights']
      .forEach(function(id){var target=get(id);if(target)new MutationObserver(scheduleSnapshot).observe(target,{childList:true,characterData:true,subtree:true});});
   }
@@ -3940,117 +3955,73 @@ body {
 }
 .main { background: #eae1cf; }
 
-/* Fine contour lines add depth to the programme masthead. */
-#sec-overview .homepage-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
-  gap: clamp(1.5rem, 4vw, 4.5rem);
-  align-items: center;
-  min-height: 0;
-  margin: 0;
-  padding: clamp(1.35rem, 2.2vw, 2.25rem) clamp(1.25rem, 3.3vw, 3.5rem);
-  border: 0;
-  border-bottom: 3px solid #d5aa62;
-  border-radius: 0;
-  background-color: #103f40;
-  background-image:
-    repeating-radial-gradient(ellipse 46% 200% at 104% 130%, transparent 0 20px, #a4d8b91a 21px, transparent 22px 28px),
-    linear-gradient(105deg, #103539 8%, #104545 57%, #216450);
-  box-shadow: none;
-  color: #fff7e6;
+/* Masthead and four measures share the full width of the photo banner. */
+#sec-overview .banner.homepage-banner {
+  container-type:inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);
+  gap:clamp(22px,3vw,56px);
+  align-items:center;
+  margin:0!important;
+  padding:clamp(32px,3.3vw,56px) clamp(26px,3.2vw,58px);
+  min-height:0;
+  border:0;
+  border-radius:0;
+  background:
+    repeating-radial-gradient(ellipse 54% 200% at 109% 130%,transparent 0 23px,#b2ece518 24px,transparent 25px 32px),
+    linear-gradient(112deg,#0a313a 4%,#10464c 64%,#176168);
+  box-shadow:none;
+  color:white;
 }
-#sec-overview .homepage-banner::before,
-#sec-overview .homepage-banner::after,
-#sec-overview .homepage-banner .tag::before {
-  display: none;
+#sec-overview .banner.homepage-banner::before,
+#sec-overview .banner.homepage-banner::after {display:none}
+#sec-overview .banner.homepage-banner .tag {
+  display:flex;gap:12px;align-items:center;color:#b6ebe4;
+  font:700 clamp(11px,1.1cqw,16px)/1.35 'DM Sans',system-ui,sans-serif;
+  text-transform:uppercase;letter-spacing:.14em;
 }
-#sec-overview .homepage-banner .tag {
-  color: #f2d49c;
-  font-size: .75rem;
-  letter-spacing: .12em;
+#sec-overview .banner.homepage-banner .tag::before {
+  content:"";width:32px;height:2px;background:#77d4c7;border-radius:0;
 }
-#sec-overview .homepage-banner h2 {
-  max-width: none;
-  margin: .55rem 0 0;
-  font: 500 clamp(3rem, 5.3vw, 5.35rem)/.99 Georgia, 'Times New Roman', serif;
-  letter-spacing: -.045em;
-  color: #fff6e6;
+#sec-overview .banner.homepage-banner h2 {
+  max-width:none;margin:1.25rem 0 0;
+  font:400 6.25cqw/1.01 'Josefin Sans','Century Gothic','Segoe UI',sans-serif;
+  letter-spacing:-.047em;color:#fff;text-wrap:balance;
+  -webkit-text-stroke:.009em;
 }
-#sec-overview .homepage-hero-copy {
-  padding-inline-start: clamp(1rem, 2.2vw, 2.1rem);
-  border-inline-start: 2px solid #bb9557;
+#sec-overview .homepage-banner .homepage-hero-copy {
+  border-inline-start:1px solid #bbe6e365;
+  padding:8px 0 8px 2.65cqw;min-width:0;
 }
-#sec-overview .homepage-banner .banner-subtitle {
-  color: #fff8eb;
-  font-size: clamp(1.15rem, 1.65vw, 1.55rem);
-  font-weight: 750;
-  line-height: 1.25;
+#sec-overview .banner.homepage-banner .banner-subtitle {
+  margin:0;color:#fff;letter-spacing:-.04em;
+  font:700 3.25cqw/1.14 Manrope,'Segoe UI',sans-serif;
 }
-#sec-overview .homepage-banner .banner-detail {
-  margin: .25rem 0;
-  font-size: .92rem;
-  color: #d5e8db;
-  line-height: 1.5;
+#sec-overview .banner.homepage-banner .homepage-live {
+  display:block;background:none;border:0;padding:0;
+  margin:12px 0 0;color:#bfe6e3;
+  font:700 clamp(10px,1cqw,14px)/1.4 'DM Sans',system-ui,sans-serif;letter-spacing:.07em;
 }
-#sec-overview .homepage-banner .homepage-live {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin-top: .45rem;
-  color: #dbeadb;
-  font-size: .75rem;
+#sec-overview .homepage-banner .nyfa-phase1-hero-actions {
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:21px;
 }
-#sec-overview .nyfa-phase1-hero-actions {
-  margin-top: .75rem;
-  gap: .5rem;
+#sec-overview .homepage-banner .nyfa-phase1-cta {
+  padding:11px 4px;background:#c7eeea;color:#0c444a;border:1px solid #c7eeea;
+  font:700 clamp(11px,1.06cqw,15px)/1.3 Manrope,system-ui,sans-serif!important;
+  box-shadow:none;white-space:normal;
 }
-#sec-overview .nyfa-phase1-cta {
-  padding: .55rem .75rem;
-  border: 1px solid #edd294;
-  background: #edd294;
-  color: #183c36;
-  box-shadow: none;
-}
-#sec-overview .nyfa-phase1-cta.secondary {
-  background: #123c3c;
-  border-color: #83b3a4;
-  color: #f5f5e6;
-}
-@media (max-width: 800px) {
-  #sec-overview .homepage-banner {
-    grid-template-columns: 1fr;
-    gap: .9rem;
-    margin-bottom: 0;
-    padding: 1rem;
-  }
-  #sec-overview .homepage-banner h2 {
-    font-size: clamp(2rem, 9.3vw, 3.8rem);
-  }
-  #sec-overview .homepage-hero-copy {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .4rem .9rem;
-    border: 0;
-    padding: 0;
-  }
-  #sec-overview .homepage-banner .banner-detail { display: none; }
-  #sec-overview .homepage-banner .homepage-live { margin: 0; }
-  #sec-overview .nyfa-phase1-hero-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex-basis: 100%;
-    gap: .35rem;
-    margin-top: .1rem;
-  }
-  #sec-overview .nyfa-phase1-hero-actions button {
-    padding: .45rem .25rem;
-    font-size: .75rem !important;
-    line-height: 1.3;
-    justify-content: center;
-    white-space: normal;
-  }
-  #sec-overview .homepage-banner { margin-bottom: 0 !important; }
+#sec-overview .homepage-banner .nyfa-phase1-cta.secondary {background:#0c343d42;color:white;border-color:#9bc9ca}
+#sec-overview .homepage-banner .nyfa-phase1-cta:hover{background:white;color:#0d4146}
+@media(max-width:1000px){
+  #sec-overview .banner.homepage-banner {grid-template-columns:minmax(0,1fr);padding:26px 5.3%;gap:15px}
+  #sec-overview .banner.homepage-banner .tag {font-size:clamp(10px,2.65cqw,13px);letter-spacing:.12em}
+  #sec-overview .banner.homepage-banner .tag::before {width:22px}
+  #sec-overview .banner.homepage-banner h2{font-size:clamp(26px,10.8cqw,64px);margin:14px 0 0;line-height:1.05}
+  #sec-overview .homepage-banner .homepage-hero-copy{padding:14px 0 0;border-inline:0;border-top:1px solid #bbe6e354}
+  #sec-overview .banner.homepage-banner .banner-subtitle{font-size:clamp(24px,7.3cqw,36px)}
+  #sec-overview .banner.homepage-banner .homepage-live{margin-top:5px;font-size:clamp(10px,2.65cqw,12px)}
+  #sec-overview .homepage-banner .nyfa-phase1-hero-actions{margin-top:13px;gap:8px}
+  #sec-overview .homepage-banner .nyfa-phase1-cta{font-size:clamp(11px,3.2cqw,14px)!important;min-height:42px;padding:7px 3px;text-wrap:balance}
 }
 .content{max-width:1450px;padding:10px 34px 42px}
 .topbar{height:56px;border-bottom:1px solid #d2c6af;background:#f7f0e1;box-shadow:none}
@@ -4070,37 +4041,53 @@ body {
 #sec-overview .institutional-logo-partners{width:auto;flex:1 1 40%;min-width:0;border-left:1px solid #dfebe5;padding-left:12px!important;gap:11px!important}
 #sec-overview .institutional-logo-partner{height:42px!important;flex:1 1 0!important}.institutional-logo-partner .institutional-logo-img{max-height:38px!important}
 #sec-overview .homepage-heading-row {
-  margin: 0;
-  padding: .9rem 1.2rem .75rem;
-  background: #fbf4e6;
-  border-inline: 1px solid #d2c6af;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0!important;padding:clamp(19px,2vw,33px) clamp(20px,2.65vw,45px);
+  background:#fff;border:1px solid #cfdee0;border-top:0;
 }
-#sec-overview .home-kpis {
-  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
-  gap: 1px !important;
-  background: #c5c5ae;
-  border: 1px solid #c5c5ae;
-  border-radius: 0 0 10px 10px;
-  overflow: hidden;
-  margin: 0 0 15px !important;
+#sec-overview #glance-title {
+  margin:0;color:#103f46;letter-spacing:-.045em;text-wrap:balance;
+  font:800 clamp(31px,3.1vw,50px)/1.12 Manrope,'Segoe UI',sans-serif!important;
 }
-#sec-overview .home-kpis .metric {
-  min-height: 116px !important;
-  padding: 12px 17px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #fbf4e6 !important;
-  box-shadow: none !important;
+#sec-overview .grid5.home-kpis {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;margin:0 0 19px;border:1px solid #cfdee0;border-top:0;
+  background:#cfdee0;overflow:hidden;border-radius:0 0 13px 13px;
 }
-#sec-overview .home-kpis .metric::before { display: none; }
-#sec-overview .home-kpis .metric:hover { transform: none; }
-#sec-overview .home-kpis .metric:nth-child(2) { background: #bcdacb !important; }
-#sec-overview .home-kpis .metric:nth-child(4) { background: #dae6d5 !important; }
-#sec-overview .home-kpis .metric:nth-child(5) { background: #fbf4e6 !important; }
-#sec-overview .home-kpis .metric-label{font-size:13px!important;color:#365c5d!important;font-weight:800!important;line-height:1.3!important}
-#sec-overview .home-kpis .metric-icon{width:30px!important;height:30px!important;color:#147e70!important;background:#e6f2eb!important;border-radius:6px!important;font-size:16px!important}
-#sec-overview .home-kpis .metric-num{font-size:clamp(25px,2.7vw,37px)!important;line-height:1.15!important;letter-spacing:-1.15px!important;color:#143c40!important;margin:9px 0 3px!important}
-#sec-overview .home-kpis .metric-foot{font-size:12px!important;line-height:1.35!important}
+#sec-overview .grid5.home-kpis .metric {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:0;min-height:0;gap:14px;container-type:inline-size;
+  padding:clamp(25px,2.2vw,40px) 9px clamp(31px,2.55vw,44px);
+  border:0;border-radius:0;background:#fff;box-shadow:none;
+}
+#sec-overview .grid5.home-kpis .metric:nth-child(2){background:#d9efee}
+#sec-overview .grid5.home-kpis .metric::before{display:none}
+#sec-overview .grid5.home-kpis .metric:hover{transform:none}
+#sec-overview .grid5.home-kpis .metric-head {display:flex;gap:9px;justify-content:center;align-items:center}
+#sec-overview .grid5.home-kpis svg{flex:none;color:#13796f;width:clamp(18px,8cqw,28px);height:auto}
+#sec-overview .grid5.home-kpis .metric-label {
+  font:700 clamp(14px,6.4cqw,22px)/1.3 Manrope,'Segoe UI',sans-serif;
+  letter-spacing:-.02em;color:#244f56;text-align:center;
+}
+#sec-overview .grid5.home-kpis .metric-num {
+  margin:0;color:#123f46;letter-spacing:-.055em;
+  font:800 clamp(34px,21.5cqw,79px)/1.08 Manrope,'Segoe UI',sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+#sec-overview .grid5.home-kpis .metric:nth-child(2) .metric-num{color:#066c65}
+@media(max-width:1000px){
+  #sec-overview .grid5.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+  #sec-overview .grid5.home-kpis .metric{padding:19px 7px 22px;gap:7px}
+  #sec-overview .grid5.home-kpis .metric-label{font-size:clamp(12px,7.6cqw,18px)}
+  #sec-overview .grid5.home-kpis .metric-head{gap:5px}
+  #sec-overview .grid5.home-kpis .metric-num{font-size:clamp(34px,23cqw,54px)}
+  #sec-overview .homepage-heading-row{padding:17px 15px;gap:9px}
+  #sec-overview #glance-title{font-size:clamp(21px,5.75vw,32px)!important}
+}
+@media(max-width:420px){
+  #sec-overview .grid5.home-kpis .metric-head svg{display:none}
+  #sec-overview .homepage-heading-row{padding:16px 12px}
+}
 #sec-overview .home-progress {
   background: #d4e4d6 !important;
   border-color: #a9c6b5 !important;
@@ -4136,7 +4123,6 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c08
   .sidebar .navbtn .navicon{display:none}.sidebar .navbtn.active{color:white!important;background:#38706a!important;box-shadow:inset 0 -3px #e4bc67!important}
   .topbar{position:relative!important;padding:0 max(30px,calc((100vw - 1380px)/2))!important;height:60px!important}
   .topbar .mobiletoggle{display:none!important}
-  #sec-overview .home-kpis .metric:nth-child(5){grid-column:auto!important}
 }
 @media(max-width:1000px){.content{padding:13px 17px 35px}.topbar{height:61px!important}.sidebar{background:#153c43}.home-kpis .metric{min-width:0}.institutional-logos{gap:8px!important}}
 @media(max-width:720px){
@@ -4145,37 +4131,19 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c08
   #sec-overview .institutional-logo-unicef{flex:0 1 25%!important}.institutional-logo-unicef .institutional-logo-img{max-height:29px!important}
   #sec-overview .institutional-logo-moh{flex:1 1 60%!important;max-width:72%!important;padding-left:6px!important}.institutional-logo-moh .institutional-logo-img{max-height:30px!important}
   #sec-overview .institutional-logo-partners{flex:1 1 100%!important;border-left:0!important;border-top:1px solid #dce7df;padding:3px 0 0!important;gap:17px!important}.institutional-logo-partner{height:35px!important}.institutional-logo-partner .institutional-logo-img{max-height:31px!important}
-  #sec-overview .homepage-heading-row{margin:0!important;padding:.65rem .7rem;align-items:center!important}.homepage-heading-row h3{font-size:18px!important}.homepage-heading-row .mini-button{font-size:11px!important;max-width:120px;line-height:1.3}
-  #sec-overview .home-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-bottom:12px!important}
-  #sec-overview .home-kpis .metric{min-height:100px!important;padding:9px 10px!important}
-  #sec-overview .home-kpis .metric-label{font-size:12px!important}.home-kpis .metric-icon{width:24px!important;height:24px!important}
-  #sec-overview .home-kpis .metric-num{font-size:27px!important;margin:4px 0 2px!important}.home-kpis .metric-foot{font-size:11px!important}
-  #sec-overview .home-kpis .metric:nth-child(5){grid-column:span 2!important;min-height:75px!important}
   .panel{padding:16px!important}.panel-h h3{font-size:19px!important}
   #sec-overview .home-progress .progress-large{font-size:34px!important}
   #sec-overview .home-progress .panel-h{gap:7px!important;align-items:flex-start!important}
   #sec-overview .nyfa-mtm-launch{min-height:48px!important;min-width:0!important;padding:7px 9px!important;gap:5px!important}
   #sec-overview .nyfa-mtm-launch strong{font-size:12px!important}#sec-overview .nyfa-mtm-launch small{font-size:11px!important}
 }
-@media(min-width:721px) and (max-width:1000px){#sec-overview .home-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-/* Final compact-first refinements for a true dashboard landing page. */
-@media(min-width:1001px){
-  #sec-overview .home-kpis .metric{min-height:115px!important}
-}
 @media(max-width:720px){
   .topbar .refresh{font-size:0!important}
   .topbar .refresh::before,.topbar .refresh::after{font-size:21px!important}
-  #sec-overview .home-kpis .metric{padding:8px 9px!important;min-height:88px!important}
-  #sec-overview .home-kpis .metric-foot{font-size:11px!important;line-height:1.2!important}
-  #sec-overview .home-kpis .metric-icon{width:24px!important;height:24px!important}
-  #sec-overview .home-kpis .metric:nth-child(5){min-height:68px!important;display:grid;grid-template-columns:1fr 80px;align-items:center;column-gap:12px}
-  #sec-overview .home-kpis .metric:nth-child(5) .metric-num{grid-column:2;grid-row:1/3;text-align:right;font-size:30px!important}
-  #sec-overview .home-kpis .metric:nth-child(5) .metric-icon{display:none}
-  #sec-overview .home-kpis .metric:nth-child(5) .metric-foot{grid-column:1}
 }
 /* CBO comparison dialog and homepage button */
 #sec-overview .cbo-links{display:flex;align-items:center;gap:8px}
-#sec-overview #cbo-progress{display:inline-flex;align-items:center;gap:7px;background:#125f5c;color:white;padding:9px 14px;white-space:nowrap;scroll-margin-top:82px}
+#sec-overview #cbo-progress{display:inline-flex;align-items:center;gap:8px;background:#125f5c;color:white;padding:12px 16px;font-size:15px!important;white-space:nowrap;scroll-margin-top:82px}
 #sec-overview #cbo-progress:hover{background:#103f46}
 #cbo-dialog{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#123f46;box-shadow:0 20px 72px #031e2961;overflow:hidden}
 #cbo-dialog:not([open]){display:none}
@@ -4213,7 +4181,6 @@ html:has(#cbo-dialog[open]),body:has(#cbo-dialog[open]){overflow:hidden}
   .topbar .crumb strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 }
 @media(max-width:720px){
-  #sec-overview .cbo-links [data-jump="districts"]{display:none}
   #sec-overview #cbo-progress{font-size:12px!important;padding:9px 10px;gap:5px;max-width:none}
   #cbo-dialog{border-radius:14px}
   #cbo-dialog .cbo-dialog-header{padding:14px 12px}
@@ -4303,82 +4270,6 @@ body, .main {
 .sidebar .navbtn.active {
   background: #427C83 !important;
   box-shadow: inset 0 -3px #B8D8DB !important;
-}
-
-#sec-overview .homepage-banner {
-  background-color: #123F46 !important;
-  background-image:
-    repeating-radial-gradient(
-      ellipse 46% 200% at 104% 130%,
-      transparent 0 20px,
-      #B8D8DB1A 21px,
-      transparent 22px 28px
-    ),
-    linear-gradient(
-      105deg, #10343B, #123F46, #285D65
-    ) !important;
-  border-bottom-color: #B8D8DB !important;
-}
-
-#sec-overview .homepage-banner h2,
-#sec-overview .banner-subtitle {
-  color: #FFFFFF !important;
-}
-
-#sec-overview .homepage-banner .tag {
-  color: #C4DFE3 !important;
-}
-
-#sec-overview .homepage-hero-copy {
-  border-color: #83B2B8 !important;
-}
-
-#sec-overview .homepage-banner .banner-detail,
-#sec-overview .homepage-live {
-  color: #D6E6E8 !important;
-}
-
-#sec-overview .nyfa-phase1-cta {
-  background: #B8D8DB !important;
-  border-color: #B8D8DB !important;
-  color: #123F46 !important;
-}
-
-#sec-overview .nyfa-phase1-cta.secondary {
-  background: #123F46 !important;
-  border-color: #83B2B8 !important;
-  color: #FFFFFF !important;
-}
-
-#sec-overview .homepage-heading-row {
-  background: #FFFFFF !important;
-  border-color: #D5DFE2 !important;
-}
-
-#sec-overview .home-kpis {
-  background: #D5DFE2 !important;
-  border-color: #D5DFE2 !important;
-}
-
-#sec-overview .home-kpis .metric {
-  background: #FFFFFF !important;
-}
-
-#sec-overview .home-kpis .metric:nth-child(2) {
-  background: #D6E6E8 !important;
-}
-
-#sec-overview .home-kpis .metric:nth-child(4) {
-  background: #F1F5F6 !important;
-}
-
-#sec-overview .home-kpis .metric-num {
-  color: #123F46 !important;
-}
-
-#sec-overview .home-kpis .metric-icon {
-  background: #EAF3F4 !important;
-  color: #28656D !important;
 }
 
 #sec-overview .home-progress {
