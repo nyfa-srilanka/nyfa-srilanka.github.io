@@ -7,7 +7,6 @@ import base64
 from collections import Counter
 import concurrent.futures
 import datetime as dt
-from difflib import get_close_matches
 import hashlib
 import io
 import json
@@ -35,20 +34,6 @@ DISTRICT_MAP.update({'rathnapura':'Ratnapura','mulativ':'Mullaitivu','mullativu'
                      'vavunia':'Vavuniya','moneragala':'Monaragala','nuwaraeliya':'Nuwara Eliya'})
 
 
-def unknown_district_reason(key):
-    """Report likely spelling problems using only approved district names, never raw labels."""
-    if not key:
-        return 'empty district key'
-    for suffix in ('district', 'rdhs', 'slsm', 'stjohn'):
-        if key.endswith(suffix) and key[:-len(suffix)] in DISTRICT_MAP:
-            return 'extra ' + suffix + ' suffix for ' + DISTRICT_MAP[key[:-len(suffix)]]
-    # Suggestions in the log cannot assign a photo to a district or approve publication.
-    suggestions = get_close_matches(key, DISTRICT_MAP, n=1, cutoff=0.8)
-    if suggestions:
-        return 'unrecognised district spelling near ' + DISTRICT_MAP[suggestions[0]]
-    return 'unrecognised district'
-
-
 def allowed(url):
     p = urllib.parse.urlsplit(url)
     host = p.hostname or ''
@@ -60,9 +45,7 @@ def allowed(url):
 class GoogleRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not allowed(newurl):
-            if urllib.parse.urlsplit(newurl).hostname == 'accounts.google.com':
-                raise PermissionError('Requires sign-in')
-            raise ValueError('Non-approved redirect')
+            raise PermissionError('Non-approved redirect')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -109,8 +92,6 @@ def bytes_from_source(source):
 
 def decode_photo(source):
     raw = bytes_from_source(source)
-    if raw.lstrip()[:1] == b'<':
-        raise ValueError('HTML instead of image')
     with Image.open(io.BytesIO(raw)) as im:
         if im.width * im.height > 40_000_000 or im.format not in ('JPEG','PNG','WEBP','GIF'):
             raise ValueError('Unsupported or oversized image')
@@ -144,44 +125,27 @@ def image_failure(error):
     if isinstance(error, urllib.error.HTTPError):
         return 'HTTP %d' % error.code
     if isinstance(error, PermissionError):
-        return 'sign-in required'
+        return 'redirect blocked'
     if isinstance(error, TimeoutError):
         return 'timed out'
     if isinstance(error, UnidentifiedImageError):
         return 'unreadable image'
-    if isinstance(error, ValueError) and str(error) in (
-            'Missing image source', 'Invalid image data', 'HTML instead of image',
-            'Non-approved redirect', 'Non-approved URL', 'Response too large',
-            'Unsupported or oversized image', 'Gallery API did not return success',
-            'Unexpected gallery API response'):
-        return str(error)
     return type(error).__name__
 
 
 def load_approved_photo(item):
-    # Only IDs from this build's approved feed enter here. Try the published
-    # previews and membership-checked API first, using the original size limits.
+    # Use only the freshly approved previews and the membership-checked thumbnail API.
     photo_id = item['id']
     attempts = []
-    denied = False
     for field in ('full', 'thumb', 'api'):
         try:
             source = api('thumbnail', photo_id) if field == 'api' else item.get(field)
+            if not source:
+                attempts.append(field + '=empty')
+                continue
             return decode_photo(source)
         except Exception as err:
-            reason = image_failure(err)
-            attempts.append(field + '=' + reason)
-            if reason in ('sign-in required', 'HTTP 401', 'HTTP 403', 'HTTP 429'):
-                denied = True
-
-    # A public Drive file can be downloadable even when its preview is unavailable.
-    # Never follow a sign-in redirect or request an original after an access denial.
-    if not denied:
-        query = urllib.parse.urlencode({'id': photo_id, 'export': 'download'})
-        try:
-            return decode_photo('https://drive.google.com/uc?' + query)
-        except Exception as err:
-            attempts.append('download=' + image_failure(err))
+            attempts.append(field + '=' + image_failure(err))
     raise PhotoUnavailable(', '.join(attempts))
 
 
@@ -263,7 +227,7 @@ def build(public):
             key = re.sub(r'[^a-z]', '', str(item.get('district','')).lower())
             district = DISTRICT_MAP.get(key)
             if not district:
-                skipped[unknown_district_reason(key)] += 1
+                skipped['unrecognised district'] += 1
                 continue
             if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', ident):
                 skipped['invalid image ID in ' + district] += 1
