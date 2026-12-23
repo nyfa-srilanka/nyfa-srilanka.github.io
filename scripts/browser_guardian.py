@@ -53,26 +53,37 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
             selector=('.mobile-tab' if mobile else '.navbtn')+'[data-section="'+tab+'"]'
             page.locator(selector).first.click(timeout=15000)
             page.wait_for_function("id=>document.getElementById('sec-'+id)?.classList.contains('active')",arg=tab,timeout=10000)
-        if not mobile and not unavailable:
+        if not unavailable:
             gallery=page.evaluate("""async () => {const r=await fetch('./gallery-snapshot.json',{cache:'no-store'}); return await r.json()}""")
             if gallery.get('available') is not True: raise AssertionError('Gallery unavailable')
             banner = page.locator('#nyfa-photo-banner')
             if gallery.get('homepage'):
                 selected = {item['id'] for item in gallery['homepage']}
-                approved = [p['full'] for p in gallery['photos'] if p['id'] in selected]
+                approved = {p['full']: p['district'] for p in gallery['photos'] if p['id'] in selected}
                 if len(approved) != len(gallery['homepage']):
                     raise AssertionError('Unapproved or duplicate homepage photo')
-                page.wait_for_function("""paths => {
+                valid_slide = """photos => {
                     const image = document.querySelector('#nyfa-photo-banner .npb-photo.active');
-                    return image && paths.includes(image.getAttribute('src')) && image.naturalWidth >= 1024
-                        && image.naturalWidth * 3 === image.naturalHeight * 4
+                    const label = document.querySelector('#nyfa-photo-banner .npb-district');
+                    return image && label && photos[image.getAttribute('src')] === label.textContent
+                        && image.naturalWidth >= 1024 && image.naturalWidth * 3 === image.naturalHeight * 4
                         && getComputedStyle(image).objectFit === 'contain';
-                }""", arg=approved, timeout=25000)
+                }"""
+                page.wait_for_function(valid_slide, arg=approved, timeout=25000)
                 if not banner.is_visible() or banner.locator('.npb-backdrop').count():
                     raise AssertionError('Expected a visible, margin-free homepage photo')
+                if name == 'chromium' and not mobile and len(approved) > 1:
+                    first = banner.locator('.npb-photo.active').get_attribute('src')
+                    others = {url: d for url, d in approved.items() if d != approved[first]}
+                    if not others:
+                        others = {url: d for url, d in approved.items() if url != first}
+                    page.emulate_media(reduced_motion='no-preference')
+                    page.wait_for_function(valid_slide, arg=others, timeout=25000)
+                    page.emulate_media(reduced_motion='reduce')
+                    print('PASS: Homepage advanced to a different eligible photo with matching district')
             elif banner.is_visible():
                 raise AssertionError('Homepage should be hidden without approved highlights')
-            if gallery.get('photos'):
+            if not mobile and gallery.get('photos'):
                 page.locator('.navbtn[data-section="gallery"]').first.click(timeout=15000)
                 page.locator('#na-grid .na-card').first.click(timeout=20000)
                 page.locator('#na-grid .na-card').first.click(timeout=20000)

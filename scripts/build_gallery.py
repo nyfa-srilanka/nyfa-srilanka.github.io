@@ -165,39 +165,37 @@ def prepare_photo(item, district, stage):
 
 
 def homepage_selection(photos, assets):
-    """Match the ordered shortlist to this build only, including the reviewed JPEG version.
-
-    To add a highlight, copy the full image basename and district from the approved
-    gallery snapshot into homepage-photos/selection.json and describe the scene.
-    """
+    """Include every approved full-size photo that fits the uncropped 4:3 stage."""
+    # The former shortlist is now optional alt text, never a filter or a play order.
     path = Path(__file__).resolve().parents[1] / 'homepage-photos' / 'selection.json'
+    descriptions = {}
     try:
-        picks = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(picks, list):
-            raise ValueError('Expected a list')
+        entries = json.loads(path.read_text(encoding='utf-8'))
+        if isinstance(entries, list):
+            for item in entries:
+                if isinstance(item, dict) and all(isinstance(item.get(k), str)
+                                                  for k in ('photo', 'district', 'alt')):
+                    descriptions[item['photo'], item['district']] = item['alt'].strip()
     except (ValueError, OSError):
-        print('Homepage selection unavailable. District albums are unaffected.', file=sys.stderr)
-        return []
+        pass  # The banner has a district-based description for every other photo.
 
-    approved = {Path(p['full']).name: p for p in photos}
     highlights = []
-    for pick in picks:
-        if not isinstance(pick, dict) or not isinstance(pick.get('photo'), str):
-            continue
-        name = pick['photo']
-        p = approved.get(name)
-        if not p or p['district'] != pick.get('district') or not isinstance(pick.get('alt'), str):
-            continue
-        # Only read files produced by this build. Never crop a photo to fit the banner.
+    districts = Counter()
+    for p in photos:
+        name = Path(p['full']).name
+        # Read only the headers of this build's published JPEGs, never the thumbnails.
         try:
             with Image.open(assets / name) as image:
                 if image.width < 1024 or image.width * 3 != image.height * 4:
                     continue
         except (OSError, ValueError):
             continue
-        highlights.append({'id': p['id'], 'alt': pick['alt'].strip()})
-        del approved[name]
-    print('Homepage highlights selected: %d of %d' % (len(highlights), len(picks)))
+        alt = descriptions.get((name, p['district']), '')
+        highlights.append({'id': p['id'], 'alt': alt})
+        districts[p['district']] += 1
+    print('Homepage eligible: %d of %d photos across %d districts' %
+          (len(highlights), len(photos), len(districts)))
+    print('Homepage districts:', ', '.join('%s=%d' % pair for pair in sorted(districts.items())))
     return highlights
 
 

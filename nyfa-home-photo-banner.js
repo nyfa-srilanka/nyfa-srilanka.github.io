@@ -48,23 +48,44 @@
     '</div>';
     cards.insertAdjacentElement('afterend', section);
 
-    var queue = [], current = null, layer = -1, loading = false, timer;
+    var photos = new Map(), played = new Set();
+    var current = null, layer = -1, loading = false, timer;
     var images = section.querySelectorAll('.npb-photo');
     var label = section.querySelector('.npb-district');
     var reduced = window.matchMedia('(prefers-reduced-motion:reduce)');
 
     function schedule() {
       clearTimeout(timer);
-      if (!reduced.matches && !document.hidden && current && !loading && queue.length > 1) {
+      if (!reduced.matches && !document.hidden && current && !loading && photos.size > 1) {
         timer = setTimeout(showNext, 5500);
       }
     }
 
+    // Draw without replacement. A new cycle starts only after all eligible photos
+    // have had a turn, even when fresh uploads arrive halfway through it.
+    function drawPhoto() {
+      if (played.size === photos.size) played.clear();
+      var queue = Array.from(photos.values()).filter(function(p){ return !played.has(p.full); });
+      var choices = queue.filter(function(p){ return !current || p.district !== current.district; });
+      if (!choices.length) choices = queue.filter(function(p){ return !current || p.full !== current.full; });
+      if (!choices.length) return null;
+
+      // If a district has over half the remaining photos, use it now when possible
+      // so there are still enough other districts to alternate with it later.
+      var counts = new Map();
+      var dominant = choices.find(function(p){
+        var count = (counts.get(p.district) || 0) + 1;
+        counts.set(p.district, count);
+        return count > queue.length / 2;
+      });
+      if (dominant) choices = choices.filter(function(p){ return p.district === dominant.district; });
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
     function showNext() {
-      if (loading || !queue.length || (queue.length === 1 && queue[0] === current)) return;
-      // Preserve editorial order, skipping a repeated district when another is available.
-      var index = queue.findIndex(function(p){ return !current || p.district !== current.district; });
-      var photo = queue.splice(Math.max(0, index), 1)[0];
+      if (loading) return;
+      var photo = drawPhoto();
+      if (!photo) return;
       var next = layer === 0 ? 1 : 0;
       var image = images[next];
       loading = true;
@@ -77,16 +98,19 @@
       }
       function skip() {
         finish();
+        photos.delete(photo.full);
         image.removeAttribute('src');
         showNext();
       }
       image.onerror = skip;
       image.onload = function(){
-        if (image.naturalWidth < 1024 || image.naturalWidth * 3 !== image.naturalHeight * 4) {
+        if (!photos.has(photo.full) || image.naturalWidth < 1024 ||
+            image.naturalWidth * 3 !== image.naturalHeight * 4) {
           skip();
           return;
         }
         finish();
+        photo = photos.get(photo.full);
         image.alt = photo.alt || ('First aid training in ' + photo.district);
         image.removeAttribute('aria-hidden');
         image.classList.add('active');
@@ -98,7 +122,7 @@
         section.hidden = false;
         layer = next;
         current = photo;
-        queue.push(photo);
+        played.add(photo.full);
         schedule();
       };
       timer = setTimeout(skip, 12000);
@@ -109,19 +133,48 @@
     document.addEventListener('visibilitychange', reschedule);
     if (reduced.addEventListener) reduced.addEventListener('change', reschedule);
 
-    if (window.google && google.script && google.script.run) {
-      google.script.run.withSuccessHandler(function(response){
-        if (!response || !Array.isArray(response.photos) || !Array.isArray(response.homepage)) return;
-        // The shortlist supplies order and descriptions only. URLs must come from the approved gallery.
+    // Keep the current cycle across publications and drop removed versions
+    // even when the dashboard stays open all day.
+    function updatePhotos(response) {
+      var next = new Map();
+      if (response && Array.isArray(response.photos) && Array.isArray(response.homepage)) {
         var approved = new Map(response.photos.map(function(p){ return [p.id, p]; }));
         response.homepage.forEach(function(pick){
           var p = pick && approved.get(pick.id);
           if (!p || !p.full) return;
-          queue.push({district:p.district, full:p.full, alt:pick.alt});
-          approved.delete(p.id);
+          next.set(p.full, {district:p.district, full:p.full, alt:pick.alt});
         });
+      }
+      photos = next;
+      played.forEach(function(url){ if (!photos.has(url)) played.delete(url); });
+      if (current && !photos.has(current.full)) {
+        section.hidden = true;
+        images[layer].classList.remove('active');
+        images[layer].setAttribute('aria-hidden', 'true');
+        images[layer].removeAttribute('src');
+        current = null;
+      }
+      if (loading) return; // onload checks membership again.
+      if (current) schedule();
+      else {
+        clearTimeout(timer);
         showNext();
-      }).withFailureHandler(function(){ /* Gallery outage shouldn't impact the dashboard. */ }).nyfaGalleryList(true);
+      }
+    }
+
+    if (window.google && google.script && google.script.run) {
+      var refreshMs = 5 * 60 * 1000;
+      var checkedAt;
+      function refresh() {
+        checkedAt = Date.now();
+        google.script.run.withSuccessHandler(updatePhotos)
+          .withFailureHandler(function(){ updatePhotos(null); }).nyfaGalleryList(true);
+      }
+      refresh();
+      setInterval(function(){ if (!document.hidden) refresh(); }, refreshMs);
+      document.addEventListener('visibilitychange', function(){
+        if (!document.hidden && Date.now() - checkedAt >= refreshMs) refresh();
+      });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
