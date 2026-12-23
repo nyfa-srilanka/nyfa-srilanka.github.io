@@ -56,8 +56,23 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
         if not mobile and not unavailable:
             gallery=page.evaluate("""async () => {const r=await fetch('./gallery-snapshot.json',{cache:'no-store'}); return await r.json()}""")
             if gallery.get('available') is not True: raise AssertionError('Gallery unavailable')
+            banner = page.locator('#nyfa-photo-banner')
+            if gallery.get('homepage'):
+                selected = {item['id'] for item in gallery['homepage']}
+                approved = [p['full'] for p in gallery['photos'] if p['id'] in selected]
+                if len(approved) != len(gallery['homepage']):
+                    raise AssertionError('Unapproved or duplicate homepage photo')
+                page.wait_for_function("""paths => {
+                    const image = document.querySelector('#nyfa-photo-banner .npb-photo.active');
+                    return image && paths.includes(image.getAttribute('src')) && image.naturalWidth >= 1024
+                        && image.naturalWidth * 3 === image.naturalHeight * 4
+                        && getComputedStyle(image).objectFit === 'contain';
+                }""", arg=approved, timeout=25000)
+                if not banner.is_visible() or banner.locator('.npb-backdrop').count():
+                    raise AssertionError('Expected a visible, margin-free homepage photo')
+            elif banner.is_visible():
+                raise AssertionError('Homepage should be hidden without approved highlights')
             if gallery.get('photos'):
-                page.wait_for_function("document.querySelector('#nyfa-photo-banner .npb-photo.active')?.naturalWidth>0",timeout=25000)
                 page.locator('.navbtn[data-section="gallery"]').first.click(timeout=15000)
                 page.locator('#na-grid .na-card').first.click(timeout=20000)
                 page.locator('#na-grid .na-card').first.click(timeout=20000)

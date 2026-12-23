@@ -13,11 +13,6 @@
       #nyfa-photo-banner .npb-stage{
         position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:4/3;background:#102f34
       }
-      /* Use a soft extension only in the spare space when a photo has a different shape. */
-      #nyfa-photo-banner .npb-backdrop{
-        position:absolute;inset:-40px;z-index:-1;background:center/cover no-repeat;
-        filter:blur(32px);opacity:.58;transition:background-image .85s ease
-      }
       #nyfa-photo-banner .npb-photo{
         position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
         opacity:0;transition:opacity .85s ease
@@ -40,7 +35,7 @@
         color:#fff;letter-spacing:normal;text-align:center;margin:0
       }
       @media(prefers-reduced-motion:reduce){
-        #nyfa-photo-banner .npb-photo,#nyfa-photo-banner .npb-backdrop{transition:none}
+        #nyfa-photo-banner .npb-photo{transition:none}
       }
     `;
     document.head.appendChild(css);
@@ -48,84 +43,84 @@
     section.id = 'nyfa-photo-banner'; section.hidden = true;
     section.setAttribute('aria-label','First aid training photographs');
     section.innerHTML = '<div class="npb-stage">' +
-      '<div class="npb-backdrop" aria-hidden="true"></div>' +
       '<img class="npb-photo" alt=""><img class="npb-photo" alt="">' +
       '<div class="npb-caption"><h3 class="npb-title">Training in Action</h3><span class="npb-district"></span></div>' +
     '</div>';
     cards.insertAdjacentElement('afterend', section);
 
-    var pics = [], index = -1, layer = -1, seq = 0, timer;
-    var img = section.querySelectorAll('.npb-photo');
-    var backdrop = section.querySelector('.npb-backdrop');
+    var queue = [], current = null, layer = -1, loading = false, timer;
+    var images = section.querySelectorAll('.npb-photo');
     var label = section.querySelector('.npb-district');
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    function pause() { clearTimeout(timer); }
+    var reduced = window.matchMedia('(prefers-reduced-motion:reduce)');
+
     function schedule() {
-      pause();
-      if (!reduced && !document.hidden && pics.length > 1) {
-        timer = setTimeout(function(){ show(index + 1); }, 5500);
+      clearTimeout(timer);
+      if (!reduced.matches && !document.hidden && current && !loading && queue.length > 1) {
+        timer = setTimeout(showNext, 5500);
       }
     }
-    function show(n) {
-      if (!pics.length) return;
-      pause();
-      n = (n + pics.length) % pics.length;
-      var p = pics[n], next = layer === 0 ? 1 : 0, ticket = ++seq;
-      var urls = [p.full, p.thumb].filter(Boolean);
-      function loaded(url) {
-        if (ticket !== seq) return;
-        backdrop.style.backgroundImage = 'url("' + url + '")';
-        img[next].src = url;
-        img[next].alt = 'First aid training in ' + (p.district || 'Sri Lanka');
-        img[next].removeAttribute('aria-hidden');
-        img[next].classList.add('active');
-        if (layer !== -1) {
-          img[layer].classList.remove('active');
-          img[layer].setAttribute('aria-hidden','true');
-        }
-        layer = next; index = n;
-        label.textContent = p.district || 'Sri Lanka';
-        section.hidden = false;
-        schedule();
+
+    function showNext() {
+      if (loading || !queue.length || (queue.length === 1 && queue[0] === current)) return;
+      // Preserve editorial order, skipping a repeated district when another is available.
+      var index = queue.findIndex(function(p){ return !current || p.district !== current.district; });
+      var photo = queue.splice(Math.max(0, index), 1)[0];
+      var next = layer === 0 ? 1 : 0;
+      var image = images[next];
+      loading = true;
+      image.setAttribute('aria-hidden', 'true');
+      // Leave the previous slide in place until a full-size replacement is ready.
+      function finish() {
+        clearTimeout(timer);
+        image.onload = image.onerror = null;
+        loading = false;
       }
-      function tryImage(i) {
-        if (ticket !== seq) return;
-        if (i === urls.length) {
-          if (p.id && window.google && google.script && google.script.run) {
-            google.script.run.withSuccessHandler(function(uri) {
-              if (!uri || ticket !== seq) return;
-              var test = new Image(); test.onload = function(){ loaded(uri); }; test.src = uri;
-            }).withFailureHandler(function(){}).nyfaGalleryThumbnail(p.id);
-          }
+      function skip() {
+        finish();
+        image.removeAttribute('src');
+        showNext();
+      }
+      image.onerror = skip;
+      image.onload = function(){
+        if (image.naturalWidth < 1024 || image.naturalWidth * 3 !== image.naturalHeight * 4) {
+          skip();
           return;
         }
-        var test = new Image();
-        test.onload = function(){ loaded(test.src); };
-        test.onerror = function(){ tryImage(i + 1); };
-        test.src = urls[i];
-      }
-      tryImage(0);
+        finish();
+        image.alt = photo.alt || ('First aid training in ' + photo.district);
+        image.removeAttribute('aria-hidden');
+        image.classList.add('active');
+        if (layer !== -1) {
+          images[layer].classList.remove('active');
+          images[layer].setAttribute('aria-hidden','true');
+        }
+        label.textContent = photo.district;
+        section.hidden = false;
+        layer = next;
+        current = photo;
+        queue.push(photo);
+        schedule();
+      };
+      timer = setTimeout(skip, 12000);
+      image.src = photo.full;
     }
-    document.addEventListener('visibilitychange',function(){ if(document.hidden)pause();else if(index>=0)schedule(); });
-    // Same publication-approved photo API as the District Photo Gallery.
+
+    function reschedule() { if (!loading) schedule(); }
+    document.addEventListener('visibilitychange', reschedule);
+    if (reduced.addEventListener) reduced.addEventListener('change', reschedule);
+
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(function(response){
-        var items = Array.isArray(response && response.photos) ? response.photos : [];
-        // Alternate districts, so a large album doesn't dominate the banner.
-        var districts = new Map(), seen = new Set();
-        items.slice().reverse().forEach(function(p){
-          if (!p || !p.id || (!p.full && !p.thumb) || seen.has(String(p.id))) return;
-          seen.add(String(p.id));
-          var key = String(p.district || 'Sri Lanka').trim().toLowerCase();
-          if (key === 'rathnapura') key = 'ratnapura';
-          if (!districts.has(key)) districts.set(key, []);
-          districts.get(key).push(p);
+        if (!response || !Array.isArray(response.photos) || !Array.isArray(response.homepage)) return;
+        // The shortlist supplies order and descriptions only. URLs must come from the approved gallery.
+        var approved = new Map(response.photos.map(function(p){ return [p.id, p]; }));
+        response.homepage.forEach(function(pick){
+          var p = pick && approved.get(pick.id);
+          if (!p || !p.full) return;
+          queue.push({district:p.district, full:p.full, alt:pick.alt});
+          approved.delete(p.id);
         });
-        var pools = Array.from(districts.values());
-        while (pics.length < 10 && pools.some(function(a){return a.length>0;})) {
-          pools.forEach(function(a){if (a.length && pics.length < 10)pics.push(a.shift());});
-        }
-        if (pics.length) show(0);
+        showNext();
       }).withFailureHandler(function(){ /* Gallery outage shouldn't impact the dashboard. */ }).nyfaGalleryList(true);
     }
   }
