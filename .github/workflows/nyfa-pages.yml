@@ -19,6 +19,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      pages_artifact: ${{ env.PAGES_ARTIFACT }}
     steps:
       - name: Check out public website files
         uses: actions/checkout@v4
@@ -86,6 +90,7 @@ jobs:
       - name: Upload website and snapshot
         uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: ./public
 
   deploy:
@@ -98,3 +103,5 @@ jobs:
       - name: Deploy the updated website
         id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.pages_artifact }}
