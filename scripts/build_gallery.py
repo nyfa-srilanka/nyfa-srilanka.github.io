@@ -17,9 +17,10 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 CALLBACK = 'nyfaCallback_GalleryPublish2026'
 MAX_BYTES = 20 * 1024 * 1024
@@ -59,6 +60,8 @@ def allowed(url):
 class GoogleRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not allowed(newurl):
+            if urllib.parse.urlsplit(newurl).hostname == 'accounts.google.com':
+                raise PermissionError('Requires sign-in')
             raise ValueError('Non-approved redirect')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -97,7 +100,7 @@ def bytes_from_source(source):
     if not isinstance(source, str) or not source:
         raise ValueError('Missing image source')
     if source.startswith('data:'):
-        match = re.fullmatch(r'data:image/(?:jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\s]+)', source, re.I)
+        match = re.fullmatch(r'data:(?:image/(?:jpeg|jpg|png|webp|gif)|application/octet-stream);base64,([A-Za-z0-9+/=\s]+)', source, re.I)
         if not match or len(match.group(1)) > (MAX_BYTES * 4 // 3 + 100):
             raise ValueError('Invalid image data')
         return base64.b64decode(re.sub(r'\s+', '', match.group(1)), validate=True)
@@ -106,6 +109,8 @@ def bytes_from_source(source):
 
 def decode_photo(source):
     raw = bytes_from_source(source)
+    if raw.lstrip()[:1] == b'<':
+        raise ValueError('HTML instead of image')
     with Image.open(io.BytesIO(raw)) as im:
         if im.width * im.height > 40_000_000 or im.format not in ('JPEG','PNG','WEBP','GIF'):
             raise ValueError('Unsupported or oversized image')
@@ -131,21 +136,58 @@ def save_jpeg(im, limit, quality):
     return buf.getvalue()
 
 
-def prepare_photo(item, district, stage):
-    # Only a photo whose ID was in the freshly returned approved list can enter here.
+class PhotoUnavailable(Exception):
+    """Contains fixed status labels only, never source data."""
+
+
+def image_failure(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return 'HTTP %d' % error.code
+    if isinstance(error, PermissionError):
+        return 'sign-in required'
+    if isinstance(error, TimeoutError):
+        return 'timed out'
+    if isinstance(error, UnidentifiedImageError):
+        return 'unreadable image'
+    if isinstance(error, ValueError) and str(error) in (
+            'Missing image source', 'Invalid image data', 'HTML instead of image',
+            'Non-approved redirect', 'Non-approved URL', 'Response too large',
+            'Unsupported or oversized image', 'Gallery API did not return success',
+            'Unexpected gallery API response'):
+        return str(error)
+    return type(error).__name__
+
+
+def load_approved_photo(item):
+    # Only IDs from this build's approved feed enter here. Try the published
+    # previews and membership-checked API first, using the original size limits.
     photo_id = item['id']
-    im = None
-    for source in dict.fromkeys(s for s in (item.get('full'), item.get('thumb')) if isinstance(s, str) and s):
+    attempts = []
+    denied = False
+    for field in ('full', 'thumb', 'api'):
         try:
-            im = decode_photo(source)
-            break
-        except Exception:
-            pass
-    if im is None:
+            source = api('thumbnail', photo_id) if field == 'api' else item.get(field)
+            return decode_photo(source)
+        except Exception as err:
+            reason = image_failure(err)
+            attempts.append(field + '=' + reason)
+            if reason in ('sign-in required', 'HTTP 401', 'HTTP 403', 'HTTP 429'):
+                denied = True
+
+    # A public Drive file can be downloadable even when its preview is unavailable.
+    # Never follow a sign-in redirect or request an original after an access denial.
+    if not denied:
+        query = urllib.parse.urlencode({'id': photo_id, 'export': 'download'})
         try:
-            im = decode_photo(api('thumbnail', photo_id))
-        except Exception:
-            return None
+            return decode_photo('https://drive.google.com/uc?' + query)
+        except Exception as err:
+            attempts.append('download=' + image_failure(err))
+    raise PhotoUnavailable(', '.join(attempts))
+
+
+def prepare_photo(item, district, stage):
+    photo_id = item['id']
+    im = load_approved_photo(item)
     full = save_jpeg(im, 1600, 84)
     thumb = save_jpeg(im, 480, 78)
     public_id = hashlib.sha256(photo_id.encode()).hexdigest()[:24]
@@ -236,14 +278,16 @@ def build(public):
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
                 def task(job):
                     try:
-                        return prepare_photo(job[0], job[1], stage)
-                    except Exception:
-                        return None
+                        return prepare_photo(job[0], job[1], stage), None
+                    except PhotoUnavailable as error:
+                        return None, str(error)
+                    except Exception as error:
+                        return None, image_failure(error)
                 results = list(pool.map(task, jobs))
-            photos = [p for p in results if p is not None]
-            for (_, district), photo in zip(jobs, results):
+            photos = [p for p, _ in results if p is not None]
+            for (_, district), (photo, reason) in zip(jobs, results):
                 if photo is None:
-                    skipped['image download or conversion failed in ' + district] += 1
+                    skipped['image download or conversion failed in %s (%s)' % (district, reason)] += 1
             # Keep only the files that belong to the current approved manifest.
             used = {Path(p[k]).name for p in photos for k in ('full','thumb')}
             for file in stage.iterdir():
