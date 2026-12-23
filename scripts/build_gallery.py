@@ -4,8 +4,10 @@ No Drive credentials, source filenames, original Drive IDs or EXIF metadata are 
 Build outside public/ until complete; never reuse photos from previous deployments.
 """
 import base64
+from collections import Counter
 import concurrent.futures
 import datetime as dt
+from difflib import get_close_matches
 import hashlib
 import io
 import json
@@ -30,6 +32,20 @@ DISTRICTS = ('Ampara Anuradhapura Badulla Batticaloa Colombo Galle Gampaha Hamba
 DISTRICT_MAP = {re.sub(r'[^a-z]', '', d.lower()): d for d in DISTRICTS}
 DISTRICT_MAP.update({'rathnapura':'Ratnapura','mulativ':'Mullaitivu','mullativu':'Mullaitivu',
                      'vavunia':'Vavuniya','moneragala':'Monaragala','nuwaraeliya':'Nuwara Eliya'})
+
+
+def unknown_district_reason(key):
+    """Report likely spelling problems using only approved district names, never raw labels."""
+    if not key:
+        return 'empty district key'
+    for suffix in ('district', 'rdhs', 'slsm', 'stjohn'):
+        if key.endswith(suffix) and key[:-len(suffix)] in DISTRICT_MAP:
+            return 'extra ' + suffix + ' suffix for ' + DISTRICT_MAP[key[:-len(suffix)]]
+    # Suggestions in the log cannot assign a photo to a district or approve publication.
+    suggestions = get_close_matches(key, DISTRICT_MAP, n=1, cutoff=0.8)
+    if suggestions:
+        return 'unrecognised district spelling near ' + DISTRICT_MAP[suggestions[0]]
+    return 'unrecognised district'
 
 
 def allowed(url):
@@ -196,15 +212,19 @@ def build(public):
         items = data['photos']
         if len(items) > MAX_PHOTOS:
             raise ValueError('Gallery exceeds configured safe batch size')
-        jobs, seen, missing = [], set(), 0
+        jobs, seen, skipped = [], set(), Counter()
         for item in items:
             if not isinstance(item, dict):
-                missing += 1
+                skipped['invalid entry'] += 1
                 continue
             ident = item.get('id')
-            district = DISTRICT_MAP.get(re.sub(r'[^a-z]', '', str(item.get('district','')).lower()))
-            if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', ident) or not district:
-                missing += 1
+            key = re.sub(r'[^a-z]', '', str(item.get('district','')).lower())
+            district = DISTRICT_MAP.get(key)
+            if not district:
+                skipped[unknown_district_reason(key)] += 1
+                continue
+            if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', ident):
+                skipped['invalid image ID in ' + district] += 1
                 continue
             if ident in seen:
                 continue
@@ -221,14 +241,20 @@ def build(public):
                         return None
                 results = list(pool.map(task, jobs))
             photos = [p for p in results if p is not None]
-            missing += len(results) - len(photos)
+            for (_, district), photo in zip(jobs, results):
+                if photo is None:
+                    skipped['image download or conversion failed in ' + district] += 1
             # Keep only the files that belong to the current approved manifest.
             used = {Path(p[k]).name for p in photos for k in ('full','thumb')}
             for file in stage.iterdir():
                 if file.name not in used:
                     file.unlink()
             shutil.move(str(stage), str(public / 'photo-assets'))
-        result = manifest(bool(photos) or not items, photos, missing)
+        for reason, count in sorted(skipped.items()):
+            print('Gallery skipped %d: %s' % (count, reason))
+        counts = Counter(p['district'] for p in photos)
+        print('Gallery districts:', ', '.join('%s=%d' % pair for pair in sorted(counts.items())))
+        result = manifest(bool(photos) or not items, photos, sum(skipped.values()))
         result['homepage'] = homepage_selection(photos, public / 'photo-assets')
     except Exception as error:
         shutil.rmtree(public / 'photo-assets', ignore_errors=True)
