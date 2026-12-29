@@ -4,6 +4,7 @@
 .ui-btn{background:white;border:1px solid #c8ddda;padding:10px 15px;color:#174e52;min-height:42px;border-radius:10px;text-decoration:none;cursor:pointer;font:700 14px/1.25 'DM Sans',sans-serif;transition:background .18s,border-color .18s}
 .ui-btn:hover:not(:disabled){background:#eaf6f3;border-color:#78bcb0}
 .ui-btn:disabled{opacity:.45;cursor:default}
+.ui-btn[aria-pressed],.ui-btn[aria-expanded]{transition:none}
 .ui-btn.ui-primary,.ui-btn[aria-pressed=true],.ui-btn[aria-expanded=true]{color:#fff;background:#08796d;border-color:#08796d}
 .ui-btn:is(.ui-primary,[aria-pressed=true],[aria-expanded=true]):hover:not(:disabled){background:#085e58}
 .ui-btn:has(>.ui-icon:only-child):is([aria-label]){padding:9px;min-width:40px}
@@ -23,9 +24,13 @@
   #sidebar .brand.pandemic-brand{margin-right:5px!important}
 }
 @media(min-width:1001px) and (max-width:1210px){
-  #sidebar .brand.pandemic-brand{display:none!important}
+  #sidebar .brand.pandemic-brand{margin-right:4px!important}
+  #sidebar .pandemic-brand-logo{width:clamp(100px,10.4vw,125px)}
+  #sidebar.sidebar{gap:3px;padding-inline:8px!important}
+  #sidebar .navbtn{padding-inline:5px!important;gap:4px!important}
+  #sidebar .navbtn .navicon{width:16px}
 }
-@media(min-width:1001px) and (max-width:1080px){
+@media(min-width:1001px) and (max-width:1130px){
   #sidebar.sidebar{gap:2px;padding-inline:5px!important}
   #sidebar .navbtn{padding-inline:5px!important;font-size:11px!important}
 }
@@ -135,6 +140,7 @@ body:has(.ui-dialog[open]){overflow:hidden}
   #sec-sessions .filters label{font-size:12px}
   #sec-locations .map-toolbar{gap:6px}
   #map-toggle{padding:10px}
+  #sec-locations .map-toolbar .ui-search input{font-size:16px}
   #map-toggle svg:last-child{display:none}
   #map-advanced{grid-template-columns:1fr}
   #sec-locations .map-mapwrap #leafletMap{height:clamp(360px,60svh,590px)!important}
@@ -162,6 +168,11 @@ body:has(.ui-dialog[open]){overflow:hidden}
   #nyfa-album-modal-v2.na-open img{max-height:calc(100dvh - 148px)}
   .na-date{font-size:12px}
 }
+@media(max-width:375px){
+  #sec-locations #map-toggle svg{display:none}
+  #mapSearch::placeholder{font-size:13px}
+  #sec-calendar .nyfa-cal-toolbar-right{gap:7px}
+}
 /* Published cover and language editions */
 .edu-feature,.edu-future article,#edu-reader{background:white;border-radius:20px;overflow:hidden;border:1px solid #d7e5e3}
 .edu-feature{display:grid;grid-template-columns:36% 1fr;align-items:stretch}
@@ -169,6 +180,7 @@ body:has(.ui-dialog[open]){overflow:hidden}
 .edu-art img{max-height:365px;max-width:82%;box-shadow:-6px 10px 20px #113b3c33,1px 3px 6px #17363330;border-radius:3px 7px 7px 3px}
 .edu-info{align-self:center;padding:clamp(20px,4vw,68px)}
 .edu-info h2,.edu-future h3{color:#113f45;font-family:Manrope,sans-serif;line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+.edu-fallback:not([hidden]){display:inline-flex;align-items:center;gap:8px;font-weight:700;background:#ffffffd6;padding:12px 18px;border-radius:12px}
 .edu-info h2{font-size:clamp(26px,3.5vw,46px);max-width:18ch}
 .edu-info p{font-size:16px;max-width:53ch}
 .edu-actions{margin:24px 0 12px}
