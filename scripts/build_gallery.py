@@ -90,11 +90,40 @@ def bytes_from_source(source):
     return retrieve(source)
 
 
+def photo_dates(image):
+    # Keep the capture day when available. Location, time and device data stay private.
+    try:
+        exif = image.getexif()
+        value = exif.get(36867) or exif.get_ifd(34665).get(36867)
+        taken = dt.datetime.strptime(str(value)[:10], '%Y:%m:%d').date()
+        if dt.date(1990, 1, 1) <= taken <= dt.datetime.now(COLOMBO).date():
+            return taken.isoformat()
+    except Exception:
+        # Missing or malformed optional EXIF must not exclude an approved photograph.
+        pass
+    return None
+
+
+COLOMBO = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
+def added_day(value):
+    try:
+        stamp = int(value) / 1000
+        day = dt.datetime.fromtimestamp(stamp, COLOMBO).date()
+        if dt.date(1990, 1, 1) <= day <= dt.datetime.now(COLOMBO).date():
+            return day.isoformat()
+    except (ValueError, TypeError, OSError, OverflowError):
+        pass
+    return None
+
+
 def decode_photo(source):
     raw = bytes_from_source(source)
     with Image.open(io.BytesIO(raw)) as im:
         if im.width * im.height > 40_000_000 or im.format not in ('JPEG','PNG','WEBP','GIF'):
             raise ValueError('Unsupported or oversized image')
+        taken = photo_dates(im)
         im = ImageOps.exif_transpose(im)
         im.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
         if 'A' in im.getbands() or 'transparency' in im.info:
@@ -106,7 +135,7 @@ def decode_photo(source):
         # A new pixel-only image prevents source metadata from being copied.
         out = Image.new('RGB', rgb.size)
         out.paste(rgb)
-        return out
+        return out, taken
 
 
 def save_jpeg(im, limit, quality):
@@ -151,7 +180,7 @@ def load_approved_photo(item):
 
 def prepare_photo(item, district, stage):
     photo_id = item['id']
-    im = load_approved_photo(item)
+    im, taken = load_approved_photo(item)
     full = save_jpeg(im, 1600, 84)
     thumb = save_jpeg(im, 480, 78)
     public_id = hashlib.sha256(photo_id.encode()).hexdigest()[:24]
@@ -160,8 +189,14 @@ def prepare_photo(item, district, stage):
     full_name, thumb_name = prefix + '-full.jpg', prefix + '-thumb.jpg'
     (stage / full_name).write_bytes(full)
     (stage / thumb_name).write_bytes(thumb)
-    return {'id': public_id, 'district': district, 'full':'./photo-assets/'+full_name,
-            'thumb':'./photo-assets/'+thumb_name}
+    photo = {'id': public_id, 'district': district, 'full': './photo-assets/'+full_name,
+             'thumb': './photo-assets/'+thumb_name, 'width': im.width, 'height': im.height}
+    added = added_day(item.get('uploaded'))
+    if added:
+        photo['addedOn'] = added
+    if taken and (not added or taken <= added):
+        photo['takenOn'] = taken
+    return photo
 
 
 def homepage_selection(photos, assets):
@@ -260,6 +295,7 @@ def build(public):
             print('Gallery skipped %d: %s' % (count, reason))
         counts = Counter(p['district'] for p in photos)
         print('Gallery districts:', ', '.join('%s=%d' % pair for pair in sorted(counts.items())))
+        print('Gallery dates: %d captured, %d added' % (sum('takenOn' in p for p in photos), sum('addedOn' in p for p in photos)))
         result = manifest(bool(photos) or not items, photos, sum(skipped.values()))
         result['homepage'] = homepage_selection(photos, public / 'photo-assets')
     except Exception as error:

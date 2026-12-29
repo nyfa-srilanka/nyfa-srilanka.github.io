@@ -83,7 +83,7 @@
   }
   var STATUS = {
     completed: 'Completed · reported',
-    upcoming: 'Upcoming / scheduled',
+    upcoming: 'Upcoming',
     overdue: 'Past date · unconfirmed',
     unreported: 'Marked complete · report pending',
     postponed: 'Postponed',
@@ -97,7 +97,21 @@
   var today = todayInSriLanka();
   var month = asDate(today);
   month = new Date(month.getFullYear(), month.getMonth(), 1);
-  var selectedDate = '';
+  var selectedDate = '', range = null;
+  function rangeFor(key) {
+    // Anchor in Sri Lanka. Calendar-day arithmetic crosses month and year boundaries.
+    var start=asDate(todayInSriLanka());
+    if(key==='week')start.setDate(start.getDate()-(start.getDay()+6)%7);
+    var end=new Date(start);
+    if(key!=='today')end.setDate(end.getDate()+6);
+    return {key:key,start:isoDate(start),end:isoDate(end)};
+  }
+  function rangeTitle() {
+    if(!range)return monthTitle(month);
+    var opts={day:'numeric',month:'short',year:'numeric'};
+    var from=asDate(range.start).toLocaleDateString('en-GB',opts);
+    return range.start===range.end?from:from+' – '+asDate(range.end).toLocaleDateString('en-GB',opts);
+  }
   var view = window.matchMedia && window.matchMedia('(max-width: 720px)').matches ? 'agenda' : 'month';
   var filtered = [];
   var dialogReturnFocus = null;
@@ -107,7 +121,7 @@
   desktopTab.type = 'button';
   desktopTab.className = 'navbtn';
   desktopTab.dataset.section = 'calendar';
-  desktopTab.innerHTML = '<span class="navicon" aria-hidden="true">▣</span> Training calendar';
+  desktopTab.innerHTML = '<span class="navicon" aria-hidden="true">' + ProgrammeUI.icon('calendar') + '</span> Training calendar';
   sidebarReference.insertAdjacentElement('beforebegin', desktopTab);
 
   var mobileTab = document.createElement('button');
@@ -122,18 +136,18 @@
   section.id = 'sec-calendar';
   section.setAttribute('aria-labelledby', 'nyfa-cal-heading');
   section.innerHTML =
-    '<div class="nyfa-cal-hero">' +
-      '<div><div class="nyfa-cal-overline">NATIONAL IMPLEMENTATION · TRAINING SCHEDULE</div>' +
-        '<h1 id="nyfa-cal-heading">National Training Calendar</h1>' +
-        '<p>Explore scheduled first aid programmes by month, district and Community-Based Organisation. Select any programme for its venue and map location.</p>' +
-      '</div><div class="nyfa-cal-hero-art" aria-hidden="true">▦</div>' +
-    '</div>' +
-    '<div class="nyfa-cal-filters" role="group" aria-label="Training calendar filters">' +
+    '<div class="page-head"><div><div class="eyebrow">National schedule</div><h1 class="h1" id="nyfa-cal-heading">Training calendar</h1></div>' +
+    '<button class="ui-btn" id="cal-filter-toggle" aria-expanded="false" aria-controls="cal-fields" type="button">'+ProgrammeUI.icon('filter')+'Filters</button></div>' +
+    '<div class="ui-ranges" role="group" aria-label="Choose dates">' +
+    '<button type="button" data-period="today" class="ui-btn">Today</button>' +
+    '<button type="button" data-period="week" class="ui-btn" title="Monday through Sunday">This week</button>' +
+    '<button type="button" data-period="next" class="ui-btn" title="Today and the following six days">Next 7 days</button></div>' +
+    '<div id="cal-fields" hidden><div class="nyfa-cal-filters" role="group" aria-label="Training calendar filters">' +
       '<label>District / reporting area<select id="nyfa-cal-district"><option value="">All reporting areas</option></select></label>' +
       '<label>Community-Based Organisation<select id="nyfa-cal-cbo"><option value="">All CBOs</option></select></label>' +
       '<label>Programme status<select id="nyfa-cal-status">' +
         '<option value="">All statuses</option>' +
-        '<option value="upcoming">Upcoming / scheduled</option>' +
+        '<option value="upcoming">Upcoming</option>' +
         '<option value="completed">Completed · reported</option>' +
         '<option value="overdue">Past date · unconfirmed</option>' +
         '<option value="unreported">Completion report pending</option>' +
@@ -142,21 +156,21 @@
       '</select></label>' +
       '<label>Specific date<input type="date" id="nyfa-cal-date" aria-label="Filter training programmes by specific date"></label>' +
       '<label class="nyfa-cal-search-label">Search venue / DS / Session ID<input type="search" id="nyfa-cal-search" placeholder="Search programmes…" autocomplete="off"></label>' +
-      '<div class="nyfa-cal-filter-actions"><button type="button" id="nyfa-cal-reset">Clear filters</button><button type="button" id="nyfa-cal-csv">↓ Export CSV</button></div>' +
-    '</div>' +
+      '<div class="nyfa-cal-filter-actions"><button type="button" id="nyfa-cal-reset">Clear filters</button><button type="button" id="nyfa-cal-csv">'+ProgrammeUI.icon('download')+' Export CSV</button></div>' +
+    '</div></div>' +
     '<div class="nyfa-cal-toolbar">' +
-      '<div class="nyfa-cal-toolbar-left"><span class="nyfa-cal-eyebrow">MONTHLY SCHEDULE</span><h2 id="nyfa-cal-month"></h2></div>' +
+      '<div class="nyfa-cal-toolbar-left"><span class="nyfa-cal-eyebrow">SRI LANKA · MON – SUN</span><h2 id="nyfa-cal-month"></h2></div>' +
       '<div class="nyfa-cal-toolbar-right">' +
-        '<button type="button" class="nyfa-cal-nav" id="nyfa-cal-prev" aria-label="Previous month">‹</button>' +
+        '<button type="button" class="nyfa-cal-nav" id="nyfa-cal-prev" aria-label="Previous month">'+ProgrammeUI.icon('prev')+'</button>' +
         '<button type="button" class="nyfa-cal-today" id="nyfa-cal-today">This month</button>' +
-        '<button type="button" class="nyfa-cal-nav" id="nyfa-cal-next" aria-label="Next month">›</button>' +
+        '<button type="button" class="nyfa-cal-nav" id="nyfa-cal-next" aria-label="Next month">'+ProgrammeUI.icon('next')+'</button>' +
         '<div class="nyfa-cal-view-switch" role="group" aria-label="Calendar view">' +
           '<button type="button" id="nyfa-cal-month-button">Month</button>' +
           '<button type="button" id="nyfa-cal-agenda-button">Agenda</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="nyfa-cal-summary" id="nyfa-cal-summary" aria-label="Filtered month summary">' +
+    '<div class="nyfa-cal-summary" id="nyfa-cal-summary" aria-label="Filtered date summary">' +
       '<div><span>Programmes</span><strong id="nyfa-cal-total">—</strong></div>' +
       '<div><span>Upcoming</span><strong id="nyfa-cal-upcoming">—</strong></div>' +
       '<div><span>Completed</span><strong id="nyfa-cal-completed">—</strong></div>' +
@@ -175,9 +189,9 @@
   dialog.id = 'nyfa-cal-dialog';
   dialog.setAttribute('aria-label', 'Training programme details');
   dialog.innerHTML = '<div class="nyfa-cal-dialog-head"><div><span>PROGRAMME INFORMATION</span><h2 id="nyfa-cal-modal-title">Training details</h2></div>' +
-    '<button type="button" id="nyfa-cal-modal-close" aria-label="Close programme details">×</button></div>' +
+    '<button type="button" id="nyfa-cal-modal-close" aria-label="Close programme details">'+ProgrammeUI.icon('close')+'</button></div>' +
     '<div id="nyfa-cal-modal-status"></div><dl id="nyfa-cal-modal-details"></dl>' +
-    '<div class="nyfa-cal-modal-actions"><a id="nyfa-cal-modal-maps" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>' +
+    '<div class="nyfa-cal-modal-actions"><a id="nyfa-cal-modal-maps" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps '+ProgrammeUI.icon('external')+'</a>' +
     '<button type="button" id="nyfa-cal-modal-site-map">View on NYFA location map</button></div>';
   document.body.appendChild(dialog);
 
@@ -310,7 +324,7 @@
     var prefix = isoDate(month).slice(0, 7);
     return data.sessions.map(function (s, index) { return {s:s, index:index}; }).filter(function (item) {
       var s = item.s;
-      if (!asDate(s.date) || s.date.slice(0, 7) !== prefix) return false;
+      if (!asDate(s.date) || (range ? (s.date<range.start || s.date>range.end) : s.date.slice(0, 7)!==prefix)) return false;
       if (district && s.district !== district) return false;
       if (cbo && String(s.cbo || '').trim() !== cbo) return false;
       if (stage && status(s, today) !== stage) return false;
@@ -365,7 +379,7 @@
     return html + '</div></div>';
   }
   function agenda(items) {
-    if (!items.length) return '<div class="nyfa-cal-empty">No programmes match these filters for ' + esc(monthTitle(month)) + '. Try another month, CBO or date.</div>';
+    if (!items.length) return '<div class="nyfa-cal-empty">No programmes match these filters for ' + esc(rangeTitle()) + '. Try another month, CBO or date.</div>';
     var grouped = new Map();
     items.forEach(function (item) {
       var k = item.s.date;
@@ -388,7 +402,11 @@
   }
   function render() {
     today=todayInSriLanka();
-    el('nyfa-cal-month').textContent = monthTitle(month);
+    if(range)range=rangeFor(range.key);
+    el('nyfa-cal-month').textContent=rangeTitle();
+    section.querySelectorAll('[data-period]').forEach(function(btn){
+      btn.setAttribute('aria-pressed',String(!!range&&range.key===btn.dataset.period));
+    });
     el('nyfa-cal-date').value = selectedDate;
     el('nyfa-cal-month-button').setAttribute('aria-pressed', String(view === 'month'));
     el('nyfa-cal-agenda-button').setAttribute('aria-pressed', String(view === 'agenda'));
@@ -451,7 +469,7 @@
     var date = asDate(value);
     if (!date) return;
     month=new Date(date.getFullYear(),date.getMonth(),1);
-    selectedDate=value;
+    range=null;selectedDate=value;
     view='agenda';
     render();
   }
@@ -474,7 +492,7 @@
     }).join('');
     var maps = el('nyfa-cal-modal-maps');
     maps.href=mapsLink(s);
-    maps.textContent=validCoords(s) ? 'Navigate to verified map pin ↗' : 'Search venue in Google Maps ↗';
+    maps.innerHTML=(validCoords(s)?'Navigate to verified map pin ':'Search venue in Google Maps ')+ProgrammeUI.icon('external');
     var siteMap=el('nyfa-cal-modal-site-map');
     siteMap.textContent=validCoords(s) ? 'Find session on NYFA map' : 'Find session in location records';
     siteMap.onclick=function () {
@@ -492,6 +510,7 @@
   }
   function exportCsv() {
     if (!data) return;
+    render();
     var rows = [['Session ID','Date','Start','End','District','DS Division','Venue','CBO','Status','Expected Participants']];
     filtered.forEach(function (item) {
       var s = item.s;
@@ -504,7 +523,7 @@
     }
     var csv='\ufeff'+rows.map(function (row) {return row.map(cell).join(',');}).join('\r\n');
     var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
-    var a=document.createElement('a');a.href=url;a.download='NYFA_Training_Calendar_'+isoDate(month).slice(0,7)+'.csv';
+    var a=document.createElement('a');a.href=url;a.download='NYFA_Training_Calendar_'+(range?range.start+'_'+range.end:isoDate(month).slice(0,7))+'.csv';
     document.body.appendChild(a);a.click();a.remove();
     window.setTimeout(function () {URL.revokeObjectURL(url);},1100);
   }
@@ -514,20 +533,32 @@
   var upcomingHeader=document.querySelector('#sec-overview .home-upcoming .panel-h');
   if (upcomingHeader) {
     var shortcut=document.createElement('button');
-    shortcut.type='button';shortcut.className='mini-button';shortcut.textContent='Open national calendar ↗';
+    shortcut.type='button';shortcut.className='mini-button';shortcut.innerHTML='Open national calendar '+ProgrammeUI.icon('external');
     shortcut.addEventListener('click',function () {desktopTab.click();});
     upcomingHeader.appendChild(shortcut);
     upcomingHeader.style.flexWrap='wrap';
   }
-  el('nyfa-cal-prev').addEventListener('click',function () {month=new Date(month.getFullYear(),month.getMonth()-1,1);selectedDate='';render();});
-  el('nyfa-cal-next').addEventListener('click',function () {month=new Date(month.getFullYear(),month.getMonth()+1,1);selectedDate='';render();});
-  el('nyfa-cal-today').addEventListener('click',function () {var d=asDate(todayInSriLanka());month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate='';render();});
-  el('nyfa-cal-month-button').addEventListener('click',function () {view='month';render();});
+  el('cal-filter-toggle').onclick=function(){
+    var fields=el('cal-fields');fields.hidden=!fields.hidden;
+    this.setAttribute('aria-expanded',String(!fields.hidden));
+  };
+  section.querySelectorAll('[data-period]').forEach(function(btn){
+    btn.onclick=function(){
+      range=rangeFor(btn.dataset.period);
+      var current=asDate(todayInSriLanka());
+      month=new Date(current.getFullYear(),current.getMonth(),1);
+      selectedDate='';view='agenda';render();
+    };
+  });
+  el('nyfa-cal-prev').addEventListener('click',function () {range=null;month=new Date(month.getFullYear(),month.getMonth()-1,1);selectedDate='';render();});
+  el('nyfa-cal-next').addEventListener('click',function () {range=null;month=new Date(month.getFullYear(),month.getMonth()+1,1);selectedDate='';render();});
+  el('nyfa-cal-today').addEventListener('click',function () {range=null;var d=asDate(todayInSriLanka());month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate='';render();});
+  el('nyfa-cal-month-button').addEventListener('click',function () {range=null;view='month';render();});
   el('nyfa-cal-agenda-button').addEventListener('click',function () {view='agenda';render();});
   el('nyfa-cal-district').addEventListener('change',function () {populateCbos();render();});
   ['nyfa-cal-cbo','nyfa-cal-status'].forEach(function (id) {el(id).addEventListener('change',render);});
   el('nyfa-cal-date').addEventListener('change',function () {
-    var d=asDate(this.value);
+    range=null;var d=asDate(this.value);
     selectedDate=d ? this.value : '';
     if (d) month=new Date(d.getFullYear(),d.getMonth(),1);
     render();
@@ -539,7 +570,7 @@
   });
   el('nyfa-cal-reset').addEventListener('click',function () {
     ['nyfa-cal-district','nyfa-cal-cbo','nyfa-cal-status','nyfa-cal-search','nyfa-cal-date'].forEach(function (id) {el(id).value='';});
-    selectedDate='';populateCbos();render();
+    range=null;selectedDate='';populateCbos();render();
   });
   el('nyfa-cal-csv').addEventListener('click',exportCsv);
   el('nyfa-cal-results').addEventListener('click',function (event) {

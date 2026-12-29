@@ -49,10 +49,39 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
             with page.expect_response(lambda r: 'dashboard-snapshot.json' in r.url and r.status==200,timeout=20000):
                 page.locator('#refreshBtn').click(timeout=15000)
             page.wait_for_function("!document.getElementById('refreshBtn').disabled",timeout=20000)
+        # Exercise statistics and comparison dialogs without requiring any particular reporting values.
+        if home.locator('.ui-metric-open').count()!=4:
+            raise AssertionError('Every homepage measure needs a breakdown')
+        home.locator('.ui-metric-open').first.click(timeout=15000)
+        page.locator('#area-dialog[open] #area-find').wait_for(timeout=8000)
+        page.locator('#area-dialog button[aria-label="Close"]').click(timeout=8000)
         for tab in (['locations','districts','gallery','calendar','resources','overview'] if mobile else ['sessions','locations','districts','calendar','resources','overview']):
             selector=('.mobile-tab' if mobile else '.navbtn')+'[data-section="'+tab+'"]'
             page.locator(selector).first.click(timeout=15000)
             page.wait_for_function("id=>document.getElementById('sec-'+id)?.classList.contains('active')",arg=tab,timeout=10000)
+            if tab=='sessions' and page.locator('#session-next').is_enabled():
+                page.locator('#session-next').click(timeout=8000)
+                if not page.locator('#session-page').inner_text().startswith('Page 2 '):
+                    raise AssertionError('Session pagination did not advance')
+                page.locator('#session-prev').click(timeout=8000)
+            if tab=='locations':
+                page.locator('#map-toggle').click(timeout=8000)
+                page.locator('#map-advanced').wait_for(state='visible',timeout=5000)
+                page.locator('#map-toggle').click(timeout=8000)
+            if tab=='districts':
+                page.locator('#dp-compare').click(timeout=8000)
+                page.locator('#compare-body table').wait_for(state='visible',timeout=8000)
+                if page.locator('#compare-1').input_value()==page.locator('#compare-2').input_value():
+                    raise AssertionError('Comparison requires two distinct areas')
+                page.locator('#area-dialog button[aria-label="Close"]').click(timeout=8000)
+            if tab=='calendar':
+                page.locator('[data-period="next"]').click(timeout=8000)
+                page.locator('[data-period="next"][aria-pressed="true"]').wait_for(timeout=5000)
+            if tab=='resources' and not page.locator('#edu-preview').is_visible():
+                raise AssertionError('Handbook preview control missing')
+        if page.locator('#nyfa-presentation .nyfa-pres-slide').count()!=6:
+            raise AssertionError('Presentation slide missing')
+        print(f'PASS: {name} dashboard details, session navigation, map, district comparison, calendar, resources and slide structure')
         if not unavailable:
             gallery=page.evaluate("""async () => {const r=await fetch('./gallery-snapshot.json',{cache:'no-store'}); return await r.json()}""")
             if gallery.get('available') is not True: raise AssertionError('Gallery unavailable')

@@ -233,14 +233,14 @@
       var actions = document.createElement('div');
       actions.className = 'nyfa-phase1-hero-actions';
       var items = [
-        { label: 'Explore training map', section: 'locations', cls: 'primary', icon: '↗' },
-        { label: 'District performance', section: 'districts', cls: 'secondary', icon: '↗' }
+        { label: 'Explore training map', section: 'locations', cls: 'primary' },
+        { label: 'District performance', section: 'districts', cls: 'secondary' }
       ];
       items.forEach(function (item) {
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'nyfa-phase1-cta ' + item.cls;
-        button.textContent = item.label + ' ' + item.icon;
+        button.innerHTML = item.label + ' ' + ProgrammeUI.icon('external');
         button.addEventListener('click', function () {
           var nav = document.querySelector('.navbtn[data-section="' + item.section + '"]') ||
                     document.querySelector('.mobile-tab[data-section="' + item.section + '"]');

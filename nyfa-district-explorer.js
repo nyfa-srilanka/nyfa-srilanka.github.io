@@ -200,7 +200,7 @@
           <div class="dex-map-canvas" id="dex-map" role="region" aria-label="Interactive map of Sri Lanka districts">
             <div class="dex-map-status" id="dex-map-status">Open District Performance to load the interactive district map…</div>
           </div>
-          <div class="dex-map-bottom"><span class="dex-legend"><i></i> Lower → higher <em></em> Data unavailable</span>
+          <div class="dex-map-bottom"><span class="dex-legend"><i></i> Lower to higher <em></em> Data unavailable</span>
             <span class="dex-source">25 geographic districts · Boundaries: MalakaGu / Sri-lanka-maps</span>
           </div>
         </div>
@@ -220,7 +220,7 @@
           <div><h4>Programme sessions</h4><div id="dex-sessions" class="dex-sessions"><span class="dex-mini-note">Choose a district to see its programmes.</span></div></div>
           <div><h4>Training photographs</h4><div id="dex-photos" class="dex-photo-row"></div>
             <p id="dex-photo-note" class="dex-mini-note">Select a district to view photos from its approved gallery album.</p>
-            <button id="dex-open-gallery" class="dex-gallery-action" type="button">Open photo gallery ↗</button></div>
+            <button id="dex-open-gallery" class="dex-gallery-action" type="button">Open photo gallery ${ProgrammeUI.icon('external')}</button></div>
         </aside>
       </div>
       <div class="dex-extra"><span>Additional reporting areas (not separate geographical districts):</span>

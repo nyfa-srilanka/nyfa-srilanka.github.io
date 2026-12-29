@@ -123,7 +123,8 @@
         layer = next;
         current = photo;
         played.add(photo.full);
-        schedule();
+          document.dispatchEvent(new CustomEvent('nyfa:highlight',{detail:{url:photo.full,district:photo.district,alt:image.alt}}));
+          schedule();
       };
       timer = setTimeout(skip, 12000);
       image.src = photo.full;
@@ -152,7 +153,8 @@
         images[layer].classList.remove('active');
         images[layer].setAttribute('aria-hidden', 'true');
         images[layer].removeAttribute('src');
-        current = null;
+          current = null;
+          document.dispatchEvent(new CustomEvent('nyfa:highlight',{detail:null}));
       }
       if (loading) return; // onload checks membership again.
       if (current) schedule();

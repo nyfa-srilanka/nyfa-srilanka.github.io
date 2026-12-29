@@ -85,7 +85,8 @@
     ui.innerHTML = '<div class="na-toolbar">' +
       '<div><h2 id="na-heading" tabindex="-1" class="na-title">Photo gallery</h2>' +
       '<div id="na-subtitle" aria-live="polite" class="na-description"></div></div>' +
-      '<div class="na-actions"><button id="na-back" class="na-action" type="button" hidden>' +
+      '<div class="na-actions"><label class="ui-search" id="na-finder">'+ProgrammeUI.icon('search')+'<input class="input" type="search" placeholder="Find a district" id="na-search" aria-label="Find a district"></label>' +
+      '<button id="na-back" class="na-action" type="button" hidden>' +
       symbol('M20 12H4m7-7-7 7 7 7') + 'All districts</button>' +
       '<button id="na-refresh" type="button" class="na-action" aria-label="Refresh gallery" title="Refresh gallery">' +
       symbol('M20 5v6h-6m6 0A8 8 0 1 0 18 17') + '<span>Refresh</span></button></div></div>' +
@@ -128,18 +129,43 @@
         groups.get(key).photos.push(p);
       });
       districts = Array.from(groups.values()).sort(function(a,b){return a.label.localeCompare(b.label);});
+      districts.forEach(function(d){
+        d.photos.sort(function(a,b){return (b.takenOn||b.addedOn||'').localeCompare(a.takenOn||a.addedOn||'')});
+      });
     }
     function message(text) {
       el('na-grid').replaceChildren();
       el('na-message').textContent = text;
       el('na-message').hidden = false;
     }
-    function imgFor(photo) {
+    function photoDate(photo) {
+      var day=photo.takenOn||photo.addedOn||'';
+      if(!/^\d{4}-\d\d-\d\d$/.test(day))return '';
+      var parsed=new Date(day+'T12:00:00');
+      if(!Number.isFinite(parsed.valueOf()))return '';
+      return (photo.takenOn?'Taken ':'Added ')+parsed.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    }
+    function covers(photos) {
+      // Prefer high-resolution landscapes nearest the tile ratio. Newer images win ties.
+      function cost(p){
+        var ratio=p.width/p.height;
+        return !ratio?8:(ratio<=1?4:0)+(p.width<1024?1:0)+Math.abs(Math.log(ratio*0.75));
+      }
+      return photos.slice().sort(function(a,b){return cost(a)-cost(b)});
+    }
+    function updateCaption(){
+      var p=active[selected];
+      el('na-modal-caption').textContent=[p.district,photoDate(p),'Photo '+(selected+1)+' of '+active.length].filter(Boolean).join(' · ');
+    }
+    function imgFor(photo, alternatives) {
       var img = document.createElement('img');
       img.loading = 'lazy';
       img.alt = '';
       img.src = photo.thumb || photo.full || '';
       img.addEventListener('error', function() {
+        if(alternatives && alternatives.length) {
+          photo=alternatives.shift();img.src=photo.thumb||photo.full;return;
+        }
         if (img.dataset.fallbackDone) return;
         img.dataset.fallbackDone = '1';
         if (window.google && google.script && google.script.run) {
@@ -157,17 +183,22 @@
       var sub = document.createElement('span'); sub.textContent = summary;
       foot.append(title, sub); card.appendChild(foot);
     }
-    function addTile(photo, name, count, onClick) {
+    function addTile(photo, name, count, onClick, alternatives) {
       var card = document.createElement('button');
       card.type='button'; card.className='na-card';
       var album = count != null;
       var summary = album ? (count + (count===1 ? ' photo' : ' photos')) : '';
-      card.setAttribute('aria-label', album ? 'Open ' + name + ' album, ' + summary : 'View ' + name);
+      card.setAttribute('aria-label', album ? 'Open ' + name + ' album, ' + summary : ['View '+name,photoDate(photo)].filter(Boolean).join(', '));
       var frame = document.createElement('div');
       frame.className='na-image';
-      frame.appendChild(imgFor(photo));
+      frame.appendChild(imgFor(photo,alternatives));
       card.appendChild(frame);
       if (album) caption(card,name,summary);
+      else if(photoDate(photo)){
+        var time=document.createElement('time');
+        time.className='na-date';time.dateTime=photo.takenOn||photo.addedOn;
+        time.textContent=photoDate(photo);card.appendChild(time);
+      }
       card.addEventListener('click',onClick);
       el('na-grid').appendChild(card);
     }
@@ -181,16 +212,21 @@
       grid.classList.toggle('na-pictures',!!district);
       el('na-heading').textContent=district?district.label:'Photo gallery';
       active=district?district.photos:[];
-      var total=district?active.length:pictures.length;
-      el('na-subtitle').textContent=(district?'':districts.length+(districts.length===1?' district · ':' districts · ')) +
+      el('na-finder').hidden=!!district;
+      var term=el('na-search').value.toLowerCase().replace(/\s+/g,'');
+      var found=districts.filter(function(d){return d.key.replace(/\s+/g,'').includes(term)});
+      var total=district?active.length:found.reduce(function(sum,d){return sum+d.photos.length},0);
+      el('na-subtitle').textContent=(district?'':found.length+(found.length===1?' district · ':' districts · ')) +
         total+(total===1?' photograph':' photographs');
       if(!pictures.length){message('No photographs have been published yet.');return;}
       if(!district) {
-        districts.forEach(function(d){
-          // One uniform cover per district, regardless of the original camera orientation.
-          addTile(d.photos[d.photos.length-1],d.label,d.photos.length,function(){
+        if(!found.length){message('No districts match your search. Clear the search to see all albums.');return;}
+        found.forEach(function(d){
+          var options=covers(d.photos);
+          addTile(options.shift(),d.label,d.photos.length,function(){
             currentKey=d.key;render();el('na-heading').focus({preventScroll:true});el('na-heading').scrollIntoView({block:'nearest'});
-          });
+          },options);
+          grid.lastElementChild.dataset.districtKey=d.key;
         });
         return;
       }
@@ -226,7 +262,7 @@
       el('na-large').dataset.fallbackDone = '';
       el('na-large').src = p.full || p.thumb || '';
       el('na-large').alt = 'First aid training photograph from ' + (p.district || 'Sri Lanka');
-      el('na-modal-caption').textContent = 'Photo ' + (selected + 1) + ' of ' + active.length;
+      updateCaption();
       lockedScroll = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       modal.classList.add('na-open');
@@ -243,12 +279,13 @@
       selected = (selected + delta + active.length) % active.length;
       el('na-large').dataset.fallbackDone = '';
       el('na-large').src = active[selected].full || active[selected].thumb || '';
-      el('na-modal-caption').textContent = 'Photo ' + (selected + 1) + ' of ' + active.length;
+      updateCaption();
     }
+    el('na-search').addEventListener('input',function(){if(!loading)render()});
     el('na-back').addEventListener('click', function(){
-      var i=districts.findIndex(function(d){return d.key===currentKey;});
+      var previous=currentKey;
       currentKey='';render();
-      var cover=el('na-grid').children[i];
+      var cover=Array.from(el('na-grid').children).find(function(card){return card.dataset.districtKey===previous});
       if(cover)cover.focus();
     });
     el('na-refresh').addEventListener('click', function(){ load(true); });
@@ -266,7 +303,7 @@
     el('na-close').addEventListener('click', closeModal);
     el('na-prev').addEventListener('click', function(){ move(-1); });
     el('na-next').addEventListener('click', function(){ move(1); });
-    modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+    modal.addEventListener('click', function(e){ if(e.target === modal && Date.now()-lastSwipe>400) closeModal(); });
     document.addEventListener('keydown', function(e){
       if (!modal.classList.contains('na-open')) return;
       if(e.key==='Tab'){
@@ -280,13 +317,20 @@
       if (e.key === 'ArrowRight') move(1);
     });
 
-    var swipe;
-    el('na-large').addEventListener('touchstart',function(e){swipe=e.touches.length===1?e.touches[0]:null;},{passive:true});
-    el('na-large').addEventListener('touchend',function(e){
-      if(!swipe || !e.changedTouches.length || active.length<2)return;
-      var dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
-      swipe=null;
-      if(Math.abs(dx)>50 && Math.abs(dx)>1.5*Math.abs(dy))move(dx<0?1:-1);
+    // Swipes work on the photograph and margins, without taking over pinch zoom.
+    var swipe, lastSwipe=0;
+    modal.addEventListener('touchstart',function(e){
+      swipe=e.touches.length===1&&!e.target.closest('button')?e.touches[0]:null;
+    },{passive:true});
+    modal.addEventListener('touchcancel',function(){swipe=null},{passive:true});
+    modal.addEventListener('touchend',function(e){
+      var origin=swipe;swipe=null;
+      if(!origin || !e.changedTouches.length || e.touches.length || active.length<2)return;
+      if(window.visualViewport && window.visualViewport.scale>1.05)return;
+      var dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
+      if(Math.abs(dx)>40 && Math.abs(dx)>1.5*Math.abs(dy)){
+        move(dx<0?1:-1);lastSwipe=Date.now();
+      }
     },{passive:true});
 
     // Works with the existing sidebar, mobile navigation, and delayed gallery insertion.

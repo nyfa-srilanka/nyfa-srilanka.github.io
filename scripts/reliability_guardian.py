@@ -18,7 +18,7 @@ import urllib.request
 import urllib.error
 
 BASE = 'https://nyfa-srilanka.github.io/'
-CORE = ('index.html', 'bridge.js', 'phase1-ui.js', 'smart-map.js', 'home-map-expand.js',
+CORE = ('index.html', 'programme-ui.js', 'programme-ui.css', 'bridge.js', 'phase1-ui.js', 'smart-map.js', 'home-map-expand.js',
         'training-calendar.js', 'nyfa-district-gallery.js', 'nyfa-home-photo-banner.js', 'nyfa-district-explorer.js')
 METRICS = ('targetYouth','youthTrained','completedSessions','scheduledSessions')
 

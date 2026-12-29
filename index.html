@@ -288,9 +288,7 @@
   .right-head{gap:7px}
   .right-head .avatar{display:none}
   .right-head .refresh{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;font-size:0;border-radius:12px;background:#f5faf9;color:#0b8179}
-  .right-head .refresh::after{content:'↻';font:700 25px/1 'DM Sans',sans-serif}
-  .right-head .refresh:disabled::after{content:'…';font-size:23px}
-  .content{padding:14px 12px calc(117px + env(safe-area-inset-bottom))}
+    .content{padding:14px 12px calc(117px + env(safe-area-inset-bottom))}
   .panel{padding:17px 15px;border-radius:15px}
   .page-head{margin-bottom:15px;gap:12px}
   .h1{font-size:clamp(22px,6vw,29px);letter-spacing:-.65px}
@@ -678,6 +676,7 @@
 </style>
 <!-- End NYFA Micro-Animations -->
 
+<link rel="stylesheet" href="./programme-ui.css?v=1">
 </head>
 <body>
 <!-- NYFA STARTUP + PARTNERSHIPS v2.1 | Paste ONCE immediately after <body> -->
@@ -844,21 +843,21 @@
 <!-- END NYFA STARTUP + PARTNERSHIPS v2.0 -->
 <div class="shell">
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Primary navigation">
-    <button type="button" id="sidebarClose" class="sidebar-dismiss" aria-label="Close navigation">&times;</button>
+    <button type="button" id="sidebarClose" class="sidebar-dismiss" aria-label="Close navigation"><i data-icon="close"></i></button>
     <div class="brand pandemic-brand" aria-label="The Pandemic Fund">
       <img src="data:image/webp;base64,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" alt="The Pandemic Fund — For a Resilient World" class="pandemic-brand-logo" width="372" height="162" decoding="async">
     </div>
     <div class="navlabel">WORKSPACE</div>
-    <button class="navbtn active" data-section="overview"><span class="navicon">◫</span> National dashboard</button>
-    <button class="navbtn" data-section="sessions"><span class="navicon">▦</span> Training sessions</button>
-    <button class="navbtn" data-section="locations"><span class="navicon">⌖</span> Location map</button>
-    <button class="navbtn" data-section="districts"><span class="navicon">◈</span> District performance</button>
-    <button class="navbtn" data-section="resources"><span class="navicon">▤</span> Learning resources</button>
+    <button class="navbtn active" data-section="overview"><span class="navicon" aria-hidden="true"></span> National dashboard</button>
+    <button class="navbtn" data-section="sessions"><span class="navicon" aria-hidden="true"></span> Training sessions</button>
+    <button class="navbtn" data-section="locations"><span class="navicon" aria-hidden="true"></span> Location map</button>
+    <button class="navbtn" data-section="districts"><span class="navicon" aria-hidden="true"></span> District performance</button>
+    <button class="navbtn" data-section="resources"><span class="navicon" aria-hidden="true"></span> Learning resources</button>
     <div class="sidebar-bottom"><div class="mini-label">DATA SOURCE</div><b>Google Sheets</b><p>Progress from Dashboard tab; scheduling from Master Schedule. This site shows operational summaries only, with no contact details.</p></div>
   </aside>
   <button type="button" id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-label="Close navigation" tabindex="-1"></button>
   <div class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobiletoggle" id="mobiletoggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button><div class="crumb">Programme / <strong id="crumbTitle">National overview</strong></div></div><div class="right-head"><div class="syncpill"><span class="pulse"></span><span id="syncState">Connecting to Sheets</span></div><button class="refresh" id="refreshBtn" type="button" aria-label="Refresh dashboard data">↻ Refresh data</button><div class="avatar">FA</div></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobiletoggle" id="mobiletoggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><i data-icon="menu"></i></button><div class="crumb">Programme / <strong id="crumbTitle">National overview</strong></div></div><div class="right-head"><div class="syncpill"><span class="pulse"></span><span id="syncState">Connecting to Sheets</span></div><button class="refresh" id="refreshBtn" type="button" aria-label="Refresh dashboard data"><i data-icon="refresh"></i> Refresh data</button><div class="avatar">FA</div></div></header>
     <main class="content">
       <div id="error" class="errormsg hidden" role="alert"></div>
       <div id="healthBanner" class="website-health-banner hidden" role="status" aria-live="polite"></div>
@@ -967,14 +966,14 @@
 
   <!-- 04 Upcoming training programmes -->
   <div class="panel home-upcoming">
-    <div class="panel-h"><div><span class="eyebrow">Training calendar</span><h3>Upcoming Training</h3></div><button type="button" class="mini-button" data-jump="sessions">View all programmes ↗</button></div>
+    <div class="panel-h"><div><span class="eyebrow">Training calendar</span><h3>Upcoming Training</h3></div><button type="button" class="mini-button" data-jump="sessions">View all programmes <i data-icon="external"></i></button></div>
     <p class="small-source">Next scheduled sessions from <b>Master Schedule</b> · Dates do not indicate programme completion.</p>
     <div class="upcoming-grid" id="upcoming"><div class="empty">Loading upcoming sessions…</div></div>
   </div>
 
   <!-- 05 Sri Lanka training coverage map -->
   <div class="panel home-map-panel">
-    <div class="panel-h"><div><span class="eyebrow">Geographical overview</span><h3>Sri Lanka Training Coverage Map</h3></div><button type="button" class="mini-button" data-jump="locations">View full map ↗</button></div>
+    <div class="panel-h"><div><span class="eyebrow">Geographical overview</span><h3>Sri Lanka Training Coverage Map</h3></div><button type="button" class="mini-button" data-jump="locations">View full map <i data-icon="external"></i></button></div>
     <div class="home-map-grid">
       <div class="home-map-canvas" id="leafletHomeMap" role="region" aria-label="Map of verified training venue locations"></div>
       <aside class="home-map-side">
@@ -1001,7 +1000,7 @@
   </span>
 </div>
         <p id="homeMapDescription">Training venues appear as markers once verified latitude and longitude are entered in your Map Data worksheet.</p>
-        <button type="button" class="mini-button home-map-cta" data-jump="locations">Open location explorer ↗</button>
+        <button type="button" class="mini-button home-map-cta" data-jump="locations">Open location explorer <i data-icon="external"></i></button>
       </aside>
     </div>
     <p class="map-disclaimer">Markers represent sessions with coordinates; they do not by themselves demonstrate completed training or unique GN coverage. Verify locations before supervisory travel.</p>
@@ -1039,23 +1038,41 @@
   </details>
   <p class="footnote"><b>Data integrity:</b> Achievements are taken from the Dashboard tab, not estimated from the training calendar. The map displays only sessions with location coordinates. This website does not display NYSC contact names or phone numbers.</p>
 </section>
-<section class="section" id="sec-sessions"><div class="page-head"><div><div class="eyebrow">Operational schedule</div><h1 class="h1">All training sessions</h1><p class="sub">Search, filter and open details for every entry in your master database.</p></div><span class="head-tag">READ-ONLY VIEW</span></div><div class="tablepanel"><div class="filters"><input class="input" id="search-sessions" placeholder="Search session ID, district, venue, DS division…"><select class="select districtFilter" id="district-sessions"><option value="">All districts</option></select><select class="select statusFilter" id="status-sessions"><option value="">All statuses</option></select><button class="ghost" id="csv-sessions">↓ Export CSV</button></div><div class="mobile-table-tip" role="note">Swipe left or right to explore all columns <span aria-hidden="true">↔</span></div><div class="tablewrap"><table class="datatable"><thead><tr><th>Session ID</th><th>District</th><th>DS Division</th><th>Date · Time</th><th>Venue</th><th>CBO</th><th>Status</th><th></th></tr></thead><tbody id="table-sessions"></tbody></table></div><div class="tablefoot"><span id="count-sessions">Loading…</span><span>Showing up to 250 entries · filter to narrow</span></div></div></section>
+<section class="section" id="sec-sessions">
+  <div class="page-head"><div><div class="eyebrow">Operational schedule</div><h1 class="h1">Training sessions</h1></div>
+    <button class="ui-btn" id="csv-sessions" type="button"><i data-icon="download"></i>Export CSV</button></div>
+  <div class="tablepanel">
+    <div class="filters ui-filters">
+      <label>Search sessions<span class="ui-search"><i data-icon="search"></i><input type="search" class="input" id="search-sessions" placeholder="ID, venue, DS division or CBO"></span></label>
+      <label>District<select class="select districtFilter" id="district-sessions"><option value="">All districts</option></select></label>
+      <label>Status<select class="select" id="status-sessions">
+        <option value="">All statuses</option><option value="completed">Completed</option><option value="upcoming">Upcoming</option>
+        <option value="overdue">Past · unconfirmed</option><option value="unreported">Report pending</option>
+        <option value="undated">Date TBC</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option>
+      </select></label>
+    </div>
+    <div class="tablewrap"><table class="datatable"><thead><tr><th>Session ID</th><th>District</th><th>DS division</th><th>Date · Time</th><th>Venue</th><th>CBO</th><th>Status</th><th>Details</th></tr></thead><tbody id="table-sessions"></tbody></table></div>
+    <div class="tablefoot ui-pager">
+      <span id="count-sessions">Loading…</span>
+      <label>Per page <select class="select" id="session-limit"><option>10</option><option selected>25</option><option>50</option></select></label>
+      <div><button type="button" class="ui-btn" id="session-prev" aria-label="Previous page" disabled><i data-icon="prev"></i></button>
+      <span id="session-page" role="status"></span>
+      <button type="button" class="ui-btn" id="session-next" aria-label="Next page" disabled><i data-icon="next"></i></button></div>
+    </div>
+  </div>
+</section>
       <section class="section" id="sec-locations">
         <div class="page-head">
-          <div><div class="eyebrow">Geographic implementation</div><h1 class="h1">Advanced Training Location Map</h1>
-            <p class="sub">Explore venue coordinates, filter by training status, and open individual session details.</p></div>
-          <span class="head-tag">PUBLISHED COORDINATES</span>
+<div><div class="eyebrow">Geographic coverage</div><h1 class="h1">Location map</h1></div>
+<button type="button" class="ui-btn" id="mapCSV"><i data-icon="download"></i>Export CSV</button>
         </div>
         <div class="map-explorer">
-          <div class="map-stats" aria-label="Filtered location summary">
-            <div class="map-stat primary"><b id="mapKMapped">—</b><span>Sessions with map pins</span></div>
-            <div class="map-stat"><b id="mapKUpcoming">—</b><span>Upcoming sessions in filter</span></div>
-            <div class="map-stat"><b id="mapKCompleted">—</b><span>Completion-reported sessions</span></div>
-            <div class="map-stat"><b id="mapKMissing">—</b><span>Sessions missing coordinates</span></div>
-          </div>
+
           <div class="panel">
-            <div class="map-toolbar">
-              <div class="map-field"><label for="mapSearch">Search venues or Session ID</label><input class="input" id="mapSearch" type="search" placeholder="Venue, Session ID, DS, CBO…"></div>
+<div class="map-toolbar">
+<div class="ui-search"><i data-icon="search"></i><input class="input" id="mapSearch" aria-label="Search venues or session IDs" type="search" placeholder="Venue or session ID"></div>
+<button type="button" id="map-toggle" class="ui-btn" aria-expanded="false" aria-controls="map-advanced"><i data-icon="filter"></i>Filters<i data-icon="down"></i></button>
+<div id="map-advanced" hidden>
               <div class="map-field"><label for="district-locations">Reporting district / area</label><select class="select districtFilter" id="district-locations"><option value="">All districts</option></select></div>
               <div class="map-field"><label for="mapStatus">Programme status</label>
                 <select class="select" id="mapStatus">
@@ -1069,8 +1086,9 @@
                   <option value="undated">Date not confirmed</option>
                 </select>
               </div>
-              <div class="map-toolbar-actions"><button type="button" class="map-secondary" id="mapReset">Clear filters</button><button type="button" class="map-secondary" id="mapCSV">↓ CSV</button></div>
+<button type="button" class="ui-btn" id="mapReset">Clear filters</button></div>
             </div>
+            <div class="map-mapwrap"><div id="leafletMap" class="mapbox" role="region" aria-label="Interactive colour-coded map of training venue coordinates"></div></div>
             <div class="map-legend-panel" aria-label="Pin colour legend" style="margin:18px 0 14px">
               <span class="map-legend-title">Pin colours</span>
               <span class="map-legend-entry"><i class="map-swatch map-status-upcoming"></i>Upcoming</span>
@@ -1081,8 +1099,13 @@
               <span class="map-legend-entry"><i class="map-swatch map-status-cancelled"></i>Cancelled</span>
               <span class="map-legend-entry"><i class="map-swatch map-status-undated"></i>No date</span>
             </div>
-            <div class="map-mapwrap"><div id="leafletMap" class="mapbox" role="region" aria-label="Interactive colour-coded map of training venue coordinates"></div></div>
             <div id="mapInfo" class="mapnotice" role="status" aria-live="polite">Loading mapped training sessions…</div>
+          <div class="map-stats" aria-label="Filtered location summary">
+            <div class="map-stat primary"><b id="mapKMapped">—</b><span>Sessions with map pins</span></div>
+            <div class="map-stat"><b id="mapKUpcoming">—</b><span>Upcoming sessions in filter</span></div>
+            <div class="map-stat"><b id="mapKCompleted">—</b><span>Completion-reported sessions</span></div>
+            <div class="map-stat"><b id="mapKMissing">—</b><span>Sessions missing coordinates</span></div>
+          </div>
             <div class="map-list-controls">
               <div class="section-top"><h3>Explore training venues</h3><span id="locationCount">—</span></div>
               <label class="map-list-toggle"><input type="checkbox" id="mapMappedOnly">Show only sessions with pins</label>
@@ -1097,16 +1120,16 @@
   <div class="page-head">
     <div>
       <div class="eyebrow">District-level implementation</div>
-      <h1 class="h1">District Performance Dashboard</h1>
-      <p class="sub">Compare training progress and explore sessions across Sri Lanka's 28 reporting areas.</p>
+      <h1 class="h1">District performance</h1>
+      <p class="sub">Track progress across Sri Lanka’s 28 reporting areas.</p>
     </div>
-    <span class="head-tag">LIVE REPORTING</span>
+<button type="button" aria-haspopup="dialog" class="ui-btn ui-primary" id="dp-compare"><i data-icon="compare"></i>Compare areas</button>
   </div>
   <div class="dp-toolbar">
     <div class="dp-field main-filter"><label for="dpArea">Reporting area</label><select class="select" id="dpArea"><option value="">All reporting areas</option></select></div>
     <div class="dp-field"><label for="dpSort">Compare districts by</label><select class="select" id="dpSort"><option value="coverage">Target achievement (highest)</option><option value="trained">Youth trained (highest)</option><option value="completed">Completed sessions (highest)</option><option value="scheduled">Scheduled sessions (highest)</option><option value="name">District name (A–Z)</option></select></div>
     <div class="dp-field"><label for="dpSearch">Find a district</label><input id="dpSearch" class="input" type="search" placeholder="Search reporting areas…" aria-label="Search reporting areas"></div>
-    <button type="button" class="dp-export" id="dpExport">↓ Export comparison CSV</button>
+    <button type="button" class="dp-export" id="dpExport"><i data-icon="download"></i> Export CSV</button>
   </div>
   <div class="dp-kpis" aria-label="Selected area performance">
     <div class="dp-kpi"><div class="dp-kpi-label">Target youth</div><div class="dp-kpi-value" id="dpKTarget">—</div><div class="dp-kpi-help">Official programme target</div></div>
@@ -1118,7 +1141,7 @@
   <div class="dp-data-note" id="dpSourceNote" role="status" aria-live="polite">Loading reporting figures and the Master Schedule…</div>
   <div class="dp-compare">
     <div class="panel dp-panel">
-      <div class="panel-h"><div><span class="eyebrow">National comparison</span><h3>Progress by reporting area</h3></div><span class="dp-legend">Trained as a % of area target</span></div>
+      <div class="panel-h"><div><span class="eyebrow">National comparison</span><h3>Progress by reporting area</h3></div><span class="dp-legend">Ranked by share of target reached</span></div>
       <div id="dpChart" aria-label="Comparison of target achievement across reporting areas"><div class="empty">Loading district comparison…</div></div>
     </div>
     <div class="panel dp-panel">
@@ -1128,7 +1151,7 @@
   </div>
   <div class="tablepanel">
     <div class="panel-h" style="padding:20px 20px 0;margin-bottom:0"><div><span class="eyebrow">District-level records</span><h3>Performance comparison</h3></div><span class="hint" id="dpCount">—</span></div>
-    <div class="mobile-table-tip" role="note">Swipe left or right to explore all columns <span aria-hidden="true">↔</span></div><div class="tablewrap"><table class="dp-district-table"><thead><tr><th>Reporting area</th><th>Target youth</th><th>Youth trained</th><th>Completed</th><th>Scheduled</th><th>Target achieved</th></tr></thead><tbody id="dpRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+    <div class="mobile-table-tip" role="note">Swipe left or right to explore all columns <span aria-hidden="true"><i data-icon="compare"></i></span></div><div class="tablewrap"><table class="dp-district-table"><thead><tr><th>Rank</th><th>Reporting area</th><th>Target youth</th><th>Youth trained</th><th>Completed</th><th>Scheduled</th><th>Target achieved</th></tr></thead><tbody id="dpRows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
     <div class="tablefoot"><span id="dpTableNote">Click an area to view its sessions.</span><span>Reporting areas ≠ unique GN coverage</span></div>
   </div>
   <div class="dp-activity" id="dpDrilldown">
@@ -1137,153 +1160,32 @@
   <p class="footnote"><b>Method:</b> Youth trained and completed sessions come from programme reporting records. Scheduled sessions come from dated active entries in Master Schedule; past sessions without completion records are flagged as overdue, not counted as completed. Missing area targets are shown as —, not estimated from the national total. CMC, Kalmunai and NIHS are distinct reporting areas.</p>
 </section>
 
-      <!-- Learning Resources: confirmed publications only; no links without source PDFs. -->
-      <section class="section" id="sec-resources" aria-labelledby="resourcesHeading">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Programme learning materials</div>
-            <h1 class="h1" id="resourcesHeading">Learning Resources</h1>
-            <p class="sub">First aid publications available for the national training programme.</p>
-          </div>
-          <span class="head-tag">3 PUBLICATIONS</span>
-        </div>
-        <div class="resources-hero">
-          <div class="resources-hero-copy">
-            <div class="eyebrow">Learn · Practise · Respond</div>
-            <h2>First aid learning resources</h2>
-            <p>Three programme publications across Sinhala, Tamil and English. Select the relevant language edition when links are published.</p>
-          </div>
-          <div class="resources-hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M23 9c-6-4-13-4-19-2v29c7-2 14-1 20 3 6-4 13-5 20-3V7c-6-2-13-2-19 2"/><path d="M24 10v28"/><path d="M11 15h6M11 21h6M31 15h6M31 21h6"/></svg></div>
-        </div>
-        <div class="resource-list-head"><h3>Official training publications</h3><span>3 publications · 7 language editions</span></div>
-        <div class="resources-grid">
-          <article class="resource-card">
-            <div class="resource-fileart" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c3-2 6-2 9 0 3-2 6-2 9 0v15c-3-2-6-2-9 0-3-2-6-2-9 0zM12 5v15"/></svg><i></i><i></i></div>
-            <div class="resource-details">
-              <div class="resource-overline">01 · For participants</div>
-              <h3>First Aid Trainee Handbook</h3>
-              <p>Programme first aid handbook for youth trainees.</p>
-
-<style>
-#handbook-editions .resource-lang {
-  cursor: pointer;
-}
-#handbook-editions .resource-lang[aria-pressed="true"] {
-  background: #28656D;
-  color: white;
-  border-color: #28656D;
-}
-#handbook-editions [data-edition][hidden] {
-  display: none !important;
-}
-</style>
-
-<div id="handbook-editions">
-
-  <div class="resource-languages"
-       aria-label="Select language"
-       onclick="
-       const b = event.target.closest('button[data-lang]');
-       if (!b) return;
-       const box = this.parentElement;
-       this.querySelectorAll('button').forEach(x =>
-       x.setAttribute('aria-pressed', String(x === b)));
-       box.querySelectorAll('[data-edition]').forEach(x =>
-       x.hidden = x.dataset.edition !== b.dataset.lang);
-       ">
-
-    <button type="button" class="resource-lang"
-      data-lang="si" aria-pressed="false">
-      Sinhala
-    </button>
-
-    <button type="button" class="resource-lang"
-      data-lang="ta" aria-pressed="true">
-      Tamil
-    </button>
-
-    <button type="button" class="resource-lang"
-      data-lang="en" aria-pressed="false">
-      English
-    </button>
-  </div>
-
-  <!-- SINHALA EDITION -->
-  <div data-edition="si" hidden>
-    <strong>Sinhala Edition</strong>
-    <p>Coming soon</p>
-  </div>
-
-  <!-- TAMIL EDITION -->
-  <div data-edition="ta">
-    <strong>Tamil Edition</strong>
-    <p>First Edition · 2026 · 98 pages</p>
-
-    <div class="resource-card-bottom">
-
-      <details style="width:100%">
-        <summary class="primary-link"
-          style="cursor:pointer">
-          Read Online
-        </summary>
-
-        <iframe
-          src="https://drive.google.com/file/d/1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl/preview"
-          title="Tamil First Aid Handbook"
-          loading="lazy"
-          style="width:100%;height:70vh;border:0;margin-top:12px;border-radius:10px;"
-          allowfullscreen>
-        </iframe>
-      </details>
-
-      <a class="primary-link"
-        href="https://drive.google.com/file/d/1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl/view"
-        target="_blank" rel="noopener noreferrer">
-        Open Full Screen
-      </a>
-
-      <a class="ghost"
-        style="text-decoration:none"
-        href="https://drive.google.com/uc?export=download&id=1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl"
-        target="_blank" rel="noopener noreferrer">
-        Download PDF
-      </a>
-
+<section class="section" id="sec-resources" aria-labelledby="resourcesHeading">
+  <div class="page-head"><div><div class="eyebrow">Programme publications</div>
+  <h1 class="h1" id="resourcesHeading">Learning resources</h1>
+  <p class="sub">Handbooks and quick references for first aid training.</p></div></div>
+  <article class="edu-feature">
+    <a class="edu-art" href="https://drive.google.com/file/d/1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl/view" target="_blank" rel="noopener noreferrer" aria-label="Open the Tamil trainee handbook">
+      <img id="edu-cover" alt="First Aid Trainee Handbook, Tamil edition" loading="lazy" referrerpolicy="no-referrer" src="./handbook-ta.webp" data-fallback="https://drive.google.com/thumbnail?id=1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl&amp;sz=w600">
+      <span hidden class="edu-fallback"><i data-icon="resources"></i>Open handbook</span>
+    </a>
+    <div class="edu-info">
+      <div class="eyebrow">Trainees · PDF</div><h2>First Aid Trainee Handbook</h2>
+      <p>Use the handbook during the course or save a copy to review after training.</p>
+      <div class="edu-actions">
+        <a class="ui-btn ui-primary" href="https://drive.google.com/uc?export=download&amp;id=1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl" target="_blank" rel="noopener noreferrer"><i data-icon="download"></i>Download Tamil PDF</a>
+        <button type="button" class="ui-btn" id="edu-preview" aria-controls="edu-reader" aria-expanded="false"><i data-icon="resources"></i>Read online</button>
+      </div>
+      <p class="edu-soon">Coming soon in Sinhala and English</p>
     </div>
+  </article>
+  <div id="edu-reader" hidden><iframe data-src="https://drive.google.com/file/d/1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl/preview" title="First Aid Trainee Handbook in Tamil" allowfullscreen></iframe>
+    <a href="https://drive.google.com/file/d/1XTZqPKAZSjrp-3NcG1L-3iLyvIm9jYEl/view" target="_blank" rel="noopener noreferrer">Open in Google Drive</a></div>
+  <div class="edu-future">
+    <article><div class="eyebrow">Quick reference</div><h3>First Aid &amp; BLS Pocketbook</h3><p>Coming soon in Sinhala, Tamil and English</p></article>
+    <article><div class="eyebrow">For trainers</div><h3>Trainers’ Manual</h3><p>Coming soon in English</p></article>
   </div>
-
-  <!-- ENGLISH EDITION -->
-  <div data-edition="en" hidden>
-    <strong>English Edition</strong>
-    <p>Coming soon</p>
-  </div>
-
-</div>
-            </div>
-          </article>
-          <article class="resource-card">
-            <div class="resource-fileart" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg><i></i><i></i></div>
-            <div class="resource-details">
-              <div class="resource-overline">02 · Quick reference</div>
-              <h3>First Aid &amp; BLS Pocketbook</h3>
-              <p>Compact first aid and basic life support reference.</p>
-              <div class="resource-languages" aria-label="Available languages"><span class="resource-lang">Sinhala</span><span class="resource-lang">Tamil</span><span class="resource-lang">English</span></div>
-              <div class="resource-card-bottom"><span class="resource-status">PDF link not added</span></div>
-            </div>
-          </article>
-          <article class="resource-card">
-            <div class="resource-fileart" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h11l5 5v13H4zM15 3v5h5M8 13h8M8 17h8"/></svg><i></i><i></i></div>
-            <div class="resource-details">
-              <div class="resource-overline">03 · For trainers</div>
-              <h3>Trainers’ Manual</h3>
-              <p>Training delivery manual for programme trainers.</p>
-              <div class="resource-languages" aria-label="Available languages"><span class="resource-lang">English</span></div>
-              <div class="resource-card-bottom"><span class="resource-status">PDF link not added</span></div>
-            </div>
-          </article>
-        </div>
-        <div class="resources-footnote"><strong>Download availability:</strong> These publications are part of the programme, but their PDF files have not yet been linked on this website. Download links will be added after the correct files and publication permissions are confirmed.</div>
-      </section>
+</section>
       <div class="footer">National Youth First Aid Programme · National implementation and monitoring dashboard · For authorised programme use</div>
     </main>
   </div>
@@ -1296,6 +1198,12 @@
   <button type="button" class="mobile-tab" data-section="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3-2 6-2 8 0 2-2 5-2 8 0v14c-3-2-6-2-8 0-2-2-5-2-8 0Z"/><path d="M12 5v14"/></svg><span>Resources</span></button>
 </nav>
 <!-- GitHub Pages bridge; NOT for the Google Apps Script Index.html -->
+<dialog id="area-dialog" class="ui-dialog" aria-labelledby="area-title">
+  <div class="area-head"><div><div class="eyebrow" id="area-kicker"></div><h2 id="area-title"></h2></div>
+  <form method="dialog"><button type="submit" aria-label="Close" class="ui-btn" autofocus><i data-icon="close"></i></button></form></div>
+  <div id="area-content"></div>
+</dialog>
+<script src="./programme-ui.js?v=1"></script>
 <script src="./bridge.js?v=4"></script>
   <!-- NYFA PHOTO GALLERY ADD-ON
      Paste this ENTIRE block into your existing Index.html, immediately
@@ -1341,18 +1249,18 @@ var main=document.querySelector('main.content');
 if(!reference || !main || document.getElementById('sec-gallery'))return;
 var nav=document.createElement('button');
 nav.type='button';nav.className='navbtn';nav.dataset.section='gallery';
-nav.innerHTML='<span class="navicon" aria-hidden="true">▧</span> Photo gallery';
+nav.innerHTML='<span class="navicon" aria-hidden="true"></span> Photo gallery';
 reference.insertAdjacentElement('afterend',nav);
 var sec=document.createElement('section');
 sec.className='section';sec.id='sec-gallery';
 sec.setAttribute('aria-labelledby','nyg-title');
 sec.innerHTML='<div class="nyg-hero"><span class="nyg-tag">National Youth First Aid Programme</span><h2 id="nyg-title">Training in Action</h2><p>Photographs from first aid training programmes across Sri Lanka. Only images selected for publication are displayed.</p></div>'+
-'<div class="nyg-tools"><div><select id="nyg-district" aria-label="Filter photographs by district"><option value="">All districts</option></select> <button id="nyg-refresh" type="button">↻ Refresh gallery</button></div><span class="nyg-count" id="nyg-count"></span></div>'+
+'<div class="nyg-tools"><div><select id="nyg-district" aria-label="Filter photographs by district"><option value="">All districts</option></select> <button id="nyg-refresh" type="button">'+ProgrammeUI.icon('refresh')+' Refresh gallery</button></div><span class="nyg-count" id="nyg-count"></span></div>'+
 '<div class="nyg-grid" id="nyg-grid" aria-live="polite"></div><div id="nyg-message" class="nyg-message">Open Photo Gallery to load photographs.</div><button id="nyg-more" class="nyg-more" type="button" hidden>Load more photographs</button>';
 var footer=main.querySelector('.footer');
 if(footer)main.insertBefore(sec,footer);else main.appendChild(sec);
 var box=document.createElement('div');box.id='nyg-lightbox';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Gallery photograph');
-box.innerHTML='<button type="button" id="nyg-close" aria-label="Close photograph">×</button><button type="button" id="nyg-prev" aria-label="Previous photograph">‹</button><img class="nyg-big" id="nyg-big" alt="Training programme photograph"><button type="button" id="nyg-next" aria-label="Next photograph">›</button><div class="nyg-meta" id="nyg-meta"></div>';
+box.innerHTML='<button type="button" id="nyg-close" aria-label="Close photograph">'+ProgrammeUI.icon('close')+'</button><button type="button" id="nyg-prev" aria-label="Previous photograph">'+ProgrammeUI.icon('prev')+'</button><img class="nyg-big" id="nyg-big" alt="Training programme photograph"><button type="button" id="nyg-next" aria-label="Next photograph">'+ProgrammeUI.icon('next')+'</button><div class="nyg-meta" id="nyg-meta"></div>';
 document.body.appendChild(box);
 var all=[],filtered=[],visible=0,selected=0,loaded=false,loading=false;
 function by(id){return document.getElementById(id)}
@@ -1383,7 +1291,7 @@ function more(){
     var img=document.createElement('img');img.className='nyg-photo';img.loading='lazy';img.alt='First aid training in '+textSafe(p.district);img.src=p.thumb;addFallback(img,p.id);
     var foot=document.createElement('div');foot.className='nyg-card-foot';
     var b=document.createElement('b');b.textContent=p.district;
-    var label=document.createElement('span');label.textContent='View photograph ↗';
+    var label=document.createElement('span');label.innerHTML='View photograph '+ProgrammeUI.icon('external');
     foot.appendChild(b);foot.appendChild(label);card.appendChild(img);card.appendChild(foot);
     card.addEventListener('click',(function(n){return function(){open(n)}})(idx));
     grid.appendChild(card);
@@ -1428,7 +1336,7 @@ nav.addEventListener('click',function(){if(!sec.classList.contains('nyfa-albums-
 })();
 </script>
 
-<script src="./training-calendar.js"></script>
+<script src="./training-calendar.js?v=2"></script>
 
 <!-- This value is mounted only in the separate full-screen presentation. -->
 <div id="kScheduled" class="nyfa-pres-kpi-value" hidden>—</div>
@@ -1453,7 +1361,7 @@ nav.addEventListener('click',function(){if(!sec.classList.contains('nyfa-albums-
   </div>
 </dialog>
 
-<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">Training details</div><h2 id="modalTitle"></h2></div><button class="close" id="modalClose" aria-label="Close">×</button></div><div id="modalBody" class="detail-grid"></div><a class="primary-link" id="modalMaps" href="#" target="_blank" rel="noopener noreferrer">Open venue in Google Maps ↗</a></div></div>
+<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">Training details</div><h2 id="modalTitle"></h2></div><button class="close" id="modalClose" aria-label="Close"><i data-icon="close"></i></button></div><div id="modalBody" class="detail-grid"></div><a class="primary-link" id="modalMaps" href="#" target="_blank" rel="noopener noreferrer">Open venue in Google Maps <i data-icon="external"></i></a></div></div>
 
 
 <script>
@@ -1526,7 +1434,7 @@ function webClientFailure(err){
  // Never label it live after a failed refresh.
  console.error('Dashboard data refresh failed:',err);
  $('syncState').textContent='Connection error · retry available';
- $('refreshBtn').textContent='↻ Try again';$('refreshBtn').disabled=false;
+ $('refreshBtn').innerHTML=ProgrammeUI.icon('refresh')+' Try again';$('refreshBtn').disabled=false;
  if(webLastGoodClient){
    webStatusBanner('cached','Connection interrupted. The page is still showing previously loaded figures from '+webLabelDate(webLastGoodClient.fetchedAt)+'. They may be out of date.');
    $('modeTag').textContent='● PREVIOUSLY LOADED DATA · NOT LIVE';
@@ -1539,7 +1447,7 @@ function load(forceFresh){
  if(webLoadPending)return;
  webLoadPending=true;
  var req=++webLoadSerial;
- $('refreshBtn').textContent='↻ Loading…';$('refreshBtn').disabled=true;
+ $('refreshBtn').innerHTML=ProgrammeUI.icon('refresh')+' Loading…';$('refreshBtn').disabled=true;
  $('error').classList.add('hidden');
  var watchdog=setTimeout(function(){
    if(webLoadPending && req===webLoadSerial){webLoadPending=false;webClientFailure(new Error('Data request timed out.'));}
@@ -1572,7 +1480,7 @@ else if(mode==='summary')webStatusBanner(mode,'LIVE REFRESH FAILED · Only histo
  else if(mode==='partial')webStatusBanner(mode,'PARTIAL DATA · The latest schedule was retrieved, but some reporting totals could not be verified. Check Data Checks before using the figures.');
  else if(mode==='unavailable')webStatusBanner(mode,'Programme data is currently unavailable. No reliable figures were retrieved. Try again later.');
  else webStatusBanner(mode,'');
- $('refreshBtn').textContent='↻ Refresh data';$('refreshBtn').disabled=false;
+ $('refreshBtn').innerHTML=ProgrammeUI.icon('refresh')+' Refresh data';$('refreshBtn').disabled=false;
  render();
 }
 function groupCounts(){var x={};data.sessions.forEach(function(s){if(s.district)x[s.district]=(x[s.district]||0)+1});return x;}
@@ -2069,13 +1977,10 @@ safe(s.venue || 'Venue not recorded') + '<br>' +
 function renderBars(){var d=data.dashboard||{};var rows=(d.districts||[]).filter(function(r){return r.youthTrained&&r.youthTrained.value>0}).sort(function(a,b){return (b.youthTrained.value||0)-(a.youthTrained.value||0)}).slice(0,8);$('districtBars').innerHTML=rows.length?rows.map(function(r){var trained=r.youthTrained.value||0, target=r.targetYouth&&r.targetYouth.value;var pct=target?Math.min(100,trained/target*100):0;return '<div class="bar-row"><span class="bar-label">'+safe(r.name)+'</span><div class="track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div><span class="bar-num">'+num(trained)+(target?' / '+num(target):'')+'</span></div>'}).join(''):'<div class="empty">No completed youth training figures recorded in the Dashboard yet.</div>'}
 function renderDistrictProgress(){var d=data.dashboard||{};var q=String(($('search-district-dashboard')||{}).value||'').toLowerCase().trim();var area=String(($('type-district-dashboard')||{}).value||'');var rows=(d.districts||[]).filter(function(r){return (!q||r.name.toLowerCase().indexOf(q)>=0)&&(!area||r.areaType===area)});$('districtProgressRows').innerHTML=rows.length?rows.map(function(r){var p=r.youthCoverage&&r.youthCoverage.value;var valid=p!==null&&p!==undefined&&isFinite(p);return '<tr><td>'+safe(r.name)+'</td><td>'+safe(measureText(r.targetYouth))+'</td><td><strong>'+safe(measureText(r.youthTrained))+'</strong></td><td>'+safe(measureText(r.completedSessions))+'</td><td><div class="coverage-cell">'+(valid?'<div class="track"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,p*100))+'%"></div></div>':'')+'<span>'+safe(measureText(r.youthCoverage))+'</span></div></td><td>'+safe(safeGnText(r.gnRepresentations))+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">'+(d.available?'No reporting areas match your filter.':'No Dashboard data is available. Check the Dashboard worksheet.')+'</td></tr>';$('districtProgressCount').textContent=num(rows.length)+' reporting areas shown'}
 function renderUpcoming(){
-  var today=new Date();
-  today.setHours(0,0,0,0);
+  var today=mapToday();
   var rows=data.sessions.filter(function(s){
-    var d=eventDateParts(s);
-    var st=status(s).name;
-    return d&&d>=today&&st!=='Cancelled'&&st!=='Postponed'&&st!=='Completed';
-  }).slice(0,6);
+    return s.date>=today&&dpActive(s);
+  }).sort(function(a,b){return a.date.localeCompare(b.date)||String(a.start||'').localeCompare(String(b.start||''))}).slice(0,6);
   $('upcoming').innerHTML=rows.length?rows.map(function(s){
     var dt=eventDateParts(s), day=dt.getDate(), month=dt.toLocaleDateString('en-US',{month:'short'});
     return '<div class="row-upcoming">'+
@@ -2087,9 +1992,39 @@ function renderUpcoming(){
       '</div><span class="pill">Scheduled date</span></div>';
   }).join(''):'<div class="empty">No future dated sessions in the available records.</div>';
 }
-function fillFilters(){var all=['<option value="">All districts</option>'].concat(AREA_NAMES.map(function(n){return '<option value="'+safe(n)+'">'+safe(n)+'</option>'})).join('');document.querySelectorAll('.districtFilter').forEach(function(el){var v=el.value;el.innerHTML=all;el.value=v||''});var opts=['','Date recorded','Scheduled','Completed','Postponed','Cancelled','Date TBC','Pending'];document.querySelectorAll('.statusFilter').forEach(function(el){var v=el.value;el.innerHTML=opts.map(function(s){return '<option value="'+safe(s)+'">'+safe(s||'All statuses')+'</option>'}).join('');el.value=v||''})}
-function filtered(which){var query=String(($('search-'+which)||{}).value||'').toLowerCase().trim();var district=String(($('district-'+which)||{}).value||'');var state=String(($('status-'+which)||{}).value||'');return data.sessions.filter(function(s){return (!district||s.district===district)&&(!state||status(s).name===state)&&(!query||[s.id,s.date,s.district,s.ds,s.venue,s.cbo].join(' ').toLowerCase().indexOf(query)>=0)})}
-function renderTable(which){var rows=filtered(which), limit=which==='overview'?15:250;var extended=which==='sessions';$('table-'+which).innerHTML=rows.length?rows.slice(0,limit).map(function(s){var st=status(s);return '<tr><td><strong>'+safe(s.id)+'</strong></td><td>'+safe(s.district||'—')+'</td>'+(extended?'<td>'+safe(s.ds||'—')+'</td>':'')+'<td>'+safe(formatDate(s.date))+(extended?'<div class="hint">'+safe(s.start||'')+(s.end?' – '+safe(s.end):'')+'</div>':'')+'</td><td>'+safe(s.venue||'—')+'</td><td>'+safe(s.cbo||'—')+'</td><td><span class="pill '+st.cls+'">'+safe(st.name)+'</span></td><td><button class="clickable" data-detail="'+safe(s.id)+'">View ↗</button></td></tr>'}).join(''):'<tr><td colspan="'+(extended?8:7)+'" class="empty">No sessions match these filters.</td></tr>';$('count-'+which).textContent=num(rows.length)+' matching sessions';}
+function fillFilters(){var all=['<option value="">All districts</option>'].concat(AREA_NAMES.map(function(n){return '<option value="'+safe(n)+'">'+safe(n)+'</option>'})).join('');document.querySelectorAll('.districtFilter').forEach(function(el){var v=el.value;el.innerHTML=all;el.value=v||''});}
+function filtered(which){var query=String(($('search-'+which)||{}).value||'').toLowerCase().trim();var district=String(($('district-'+which)||{}).value||'');var state=String(($('status-'+which)||{}).value||'');return data.sessions.filter(function(s){return (!district||s.district===district)&&(!state||mapStage(s).key===state)&&(!query||[s.id,s.date,s.district,s.ds,s.venue,s.cbo].join(' ').toLowerCase().indexOf(query)>=0)})}
+var sessionPage=1;
+function renderTable(which){
+  var rows=filtered(which), size=Number($('session-limit').value);
+  var pages=Math.max(1,Math.ceil(rows.length/size));
+  sessionPage=Math.max(1,Math.min(sessionPage,pages));
+  var start=(sessionPage-1)*size;
+  $('table-sessions').innerHTML=rows.length?rows.slice(start,start+size).map(function(s){
+    var stage=mapStage(s).key;
+    var name={completed:'Completed',upcoming:'Upcoming',overdue:'Past · unconfirmed',undated:'Date TBC',
+      unreported:'Report pending',cancelled:'Cancelled',postponed:'Postponed'}[stage];
+    return '<tr><td><strong>'+safe(s.id)+'</strong></td><td>'+safe(s.district||'—')+'</td>'+
+      '<td data-label="DS division">'+safe(s.ds||'—')+'</td><td data-label="Date">'+safe(formatDate(s.date))+
+      '<div class="hint">'+safe(s.start||'')+(s.end?' – '+safe(s.end):'')+'</div></td>'+
+      '<td data-label="Venue">'+safe(s.venue||'—')+'</td><td data-label="CBO">'+safe(s.cbo||'—')+'</td>'+
+      '<td><span class="ui-status ui-'+stage+'">'+safe(name)+'</span></td>'+
+      '<td><button class="clickable" data-detail="'+safe(s.id)+'" aria-label="View session '+safe(s.id)+'">View '+ProgrammeUI.icon('next')+'</button></td></tr>';
+  }).join(''):'<tr><td colspan="8" class="empty">No sessions match these filters.</td></tr>';
+  $('count-sessions').textContent=num(rows.length)+' matching sessions';
+  $('session-prev').disabled=sessionPage<=1;
+  $('session-next').disabled=sessionPage>=pages;
+  $('session-page').textContent=rows.length?'Page '+sessionPage+' of '+pages:'No results';
+  $('session-page').closest('.ui-pager').querySelector('label').hidden=!rows.length;
+}
+function showSessionPage(page){
+  sessionPage=page;
+  renderTable('sessions');
+  $('sec-sessions').scrollIntoView({block:'start'});
+}
+$('session-next').onclick=function(){showSessionPage(sessionPage+1)};
+$('session-prev').onclick=function(){showSessionPage(sessionPage-1)};
+$('session-limit').onchange=function(){showSessionPage(1)};
 // District Performance Dashboard: uses the same live getDashboardData() payload.
 // Reporting achievements are never inferred from Master Schedule dates.
 var dpSelected='';
@@ -2111,7 +2046,7 @@ function dpBuildAreas(){
   records.forEach(function(r){var k=dpKey(r.name);if(k&&!reporting[k])reporting[k]=r;});
   var schedule={};
   var seen={};
-  var now=new Date();now.setHours(0,0,0,0);
+  var now=mapToday();
   data.sessions.forEach(function(s){
     var key=dpKey(s.district),id=String(s.id||'').trim();
     if(!key||!id||seen[key+'|'+id])return;
@@ -2122,7 +2057,7 @@ function dpBuildAreas(){
     if(!s.date&&st!=='Completed'&&st!=='Cancelled'&&st!=='Postponed')q.undated++;
     if(dpActive(s)){
       q.scheduled++;
-      if(eventDateParts(s)>=now)q.upcoming++;else q.overdue++;
+      if(s.date>=now)q.upcoming++;else q.overdue++;
     }
   });
   return AREA_NAMES.map(function(name){
@@ -2136,7 +2071,11 @@ function dpBuildAreas(){
       target:target,trained:trained,completed:completed,coverage:dpPct(target,trained),
       scheduled:q.scheduled,upcoming:q.upcoming,overdue:q.overdue,undated:q.undated,
       sessionTotal:q.total,sessions:q.sessions,reported:!!r};
-  });
+}).map(function(area,index,list){
+  area.rank=area.reported && area.coverage!==null && (area.trained>0||area.completed>0)
+    ? 1+list.filter(function(other){return other.coverage!==null && other.coverage>area.coverage}).length : null;
+  return area;
+});
 }
 function dpSorted(rows){
   var mode=$('dpSort').value;
@@ -2190,22 +2129,22 @@ function dpRender(){
   $('dpCount').textContent=rows.length+' of '+all.length+' areas';
   $('dpRows').innerHTML=rows.length?rows.map(function(a){
     var p=a.coverage,bar=p===null?'':Math.min(100,Math.max(0,p));
-    return '<tr'+(selected&&selected.name===a.name?' class="is-selected"':'')+'><td><button type="button" class="dp-district-name" data-dp-select="'+safe(a.name)+'">'+safe(a.name)+'</button><span class="dp-district-type">'+safe(a.type)+'</span></td>'+
+    return '<tr'+(selected&&selected.name===a.name?' class="is-selected"':'')+'><td>'+ProgrammeUI.rank(a)+'</td><td><button type="button" class="dp-district-name" data-dp-select="'+safe(a.name)+'">'+safe(a.name)+'</button><span class="dp-district-type">'+safe(a.type)+'</span></td>'+
       '<td>'+dpLabel(a.target)+'</td><td><b>'+dpLabel(a.trained)+'</b></td><td>'+dpLabel(a.completed)+'</td><td>'+num(a.scheduled)+'</td>'+
       '<td><div class="dp-progress-in-table">'+(p===null?'<span>—</span>':'<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+bar+'%"></div></div><b>'+dpPctText(p)+'</b>')+'</div></td></tr>';
-  }).join(''):'<tr><td colspan="6" class="empty">No reporting areas match the current filters.</td></tr>';
+  }).join(''):'<tr><td colspan="7" class="empty">No reporting areas match the current filters.</td></tr>';
   $('dpTableNote').textContent=selected?'Selected: '+selected.name+' · Click a different area to compare.':'Click a district name to view detailed training activity.';
   dpRenderChart(all);
   dpRenderInsights(all,selected);
   dpRenderDrilldown(selected);
 }
 function dpRenderChart(areas){
-  var valid=areas.filter(function(a){return a.coverage!==null;}).sort(function(a,b){return b.coverage-a.coverage||a.name.localeCompare(b.name);}).slice(0,9);
+  var valid=areas.filter(function(a){return a.rank!==null;}).sort(function(a,b){return b.coverage-a.coverage||a.name.localeCompare(b.name);}).slice(0,9);
   $('dpChart').innerHTML=valid.length?valid.map(function(a){
-    return '<div class="dp-chart-row"><button type="button" class="dp-chart-name" data-dp-select="'+safe(a.name)+'" title="'+safe(a.name)+'">'+safe(a.name)+'</button>'+
+    return '<div class="dp-chart-row"><button type="button" class="dp-chart-name" data-dp-select="'+safe(a.name)+'" title="'+safe(a.name)+'">'+ProgrammeUI.rank(a)+safe(a.name)+'</button>'+
       '<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+Math.max(0,Math.min(100,a.coverage))+'%"></div></div>'+
       '<span class="dp-chart-value">'+dpPctText(a.coverage)+'</span></div>';
-  }).join(''):'<div class="dp-hint">No district target and attendance figures are available yet. Enter district targets and completed training attendance in the reporting workbook to show progress comparisons.</div>';
+  }).join(''):'<div class="dp-hint">Rankings appear once a district has both a target and reported training.</div>';
 }
 function dpRenderInsights(areas,selected){
   var scope=selected?[selected]:areas;
@@ -2215,12 +2154,12 @@ function dpRenderInsights(areas,selected){
   var dated=scope.reduce(function(sum,a){return sum+a.upcoming;},0);
   var overdue=scope.reduce(function(sum,a){return sum+a.overdue;},0);
   var items=[
-    ['◉',(hasReporting?reporting:'—')+' area'+(reporting===1?'':'s')+' with reported training','Confirmed youth attendance or completed sessions'],
-    ['◎',(hasReporting?targetKnown:'—')+' / '+scope.length+' area target'+(scope.length===1?'':'s')+' available','No targets are estimated or distributed automatically'],
-    ['▦',num(dated)+' upcoming scheduled session'+(dated===1?'':'s'),'Active sessions with a future or today date'],
-    ['!',num(overdue)+' past-dated unconfirmed session'+(overdue===1?'':'s'),'Require checking; not automatically counted as completed']
+    ['districts',(hasReporting?reporting:'—')+' area'+(reporting===1?'':'s')+' with reported training','Confirmed youth attendance or completed sessions'],
+    ['target',(hasReporting?targetKnown:'—')+' / '+scope.length+' area target'+(scope.length===1?'':'s')+' available','No targets are estimated or distributed automatically'],
+    ['calendar',num(dated)+' upcoming scheduled session'+(dated===1?'':'s'),'Active sessions with a future or today date'],
+    ['clock',num(overdue)+' past-dated unconfirmed session'+(overdue===1?'':'s'),'Require checking; not automatically counted as completed']
   ];
-  $('dpInsights').innerHTML=items.map(function(x){return '<div class="dp-insight"><div class="dp-insight-symbol">'+x[0]+'</div><div class="dp-insight-text"><b>'+safe(x[1])+'</b><span>'+safe(x[2])+'</span></div></div>';}).join('');
+  $('dpInsights').innerHTML=items.map(function(x){return '<div class="dp-insight"><div class="dp-insight-symbol">'+ProgrammeUI.icon(x[0])+'</div><div class="dp-insight-text"><b>'+safe(x[1])+'</b><span>'+safe(x[2])+'</span></div></div>';}).join('');
 }
 function dpRenderDrilldown(selected){
   var target=$('dpDrilldown');
@@ -2228,16 +2167,16 @@ function dpRenderDrilldown(selected){
   var items=[['Upcoming',selected.upcoming],['Overdue · unconfirmed',selected.overdue],['Date not recorded',selected.undated],['Schedule entries',selected.sessionTotal]];
   var recent=selected.sessions.slice().sort(function(a,b){return (a.date||'9999-99-99').localeCompare(b.date||'9999-99-99')}).slice(0,10);
   target.innerHTML='<div class="dp-activity-head"><div><div class="eyebrow">Area drill-down · '+safe(selected.type)+'</div><div class="dp-activity-title">'+safe(selected.name)+' — Training activity</div></div>'+
-    '<button type="button" class="dp-export" data-dp-see-sessions="'+safe(selected.name)+'">View all '+safe(selected.name)+' sessions ↗</button></div>'+
+    '<button type="button" class="dp-export" data-dp-see-sessions="'+safe(selected.name)+'">View all '+safe(selected.name)+' sessions '+ProgrammeUI.icon('external')+'</button></div>'+
     '<div class="dp-activity-kpis">'+items.map(function(x){return '<div><b>'+num(x[1])+'</b><span>'+safe(x[0])+'</span></div>';}).join('')+'</div>'+
     (selected.reported?'':'<div class="dp-data-note">No matching district reporting row was found. Training achievement figures are unavailable for this area; scheduled sessions below are still available from Master Schedule.</div>')+
     '<div class="dp-activity-title" style="font-size:13px;margin-bottom:11px">Training sessions (first 10 by date)</div>'+
-    '<div class="dp-session-list">'+(recent.length?recent.map(function(s){var st=status(s);return '<div class="dp-session-entry"><div><b>'+safe(s.id)+' · '+safe(s.venue||'Venue to be confirmed')+'</b><small>'+safe(formatDate(s.date))+' · '+safe(s.ds||'DS division not recorded')+' · '+safe(st.name)+'</small></div><button type="button" data-detail="'+safe(s.id)+'">Details ↗</button></div>';}).join(''):'<div class="dp-hint">No sessions found for this reporting area in Master Schedule.</div>')+'</div>';
+    '<div class="dp-session-list">'+(recent.length?recent.map(function(s){var st=status(s);return '<div class="dp-session-entry"><div><b>'+safe(s.id)+' · '+safe(s.venue||'Venue to be confirmed')+'</b><small>'+safe(formatDate(s.date))+' · '+safe(s.ds||'DS division not recorded')+' · '+safe(st.name)+'</small></div><button type="button" data-detail="'+safe(s.id)+'">Details '+ProgrammeUI.icon('external')+'</button></div>';}).join(''):'<div class="dp-hint">No sessions found for this reporting area in Master Schedule.</div>')+'</div>';
 }
 function dpExportCsv(){
   var rows=dpVisible(dpBuildAreas());
-  var header=['Reporting Area','Type','Target Youth','Youth Trained','Sessions Completed','Scheduled Sessions','Youth Target Achieved (%)','Upcoming Sessions','Overdue Unconfirmed Sessions','Undated Sessions'];
-  var output=[header].concat(rows.map(function(a){return [a.name,a.type,a.target,a.trained,a.completed,a.scheduled,a.coverage===null?'':a.coverage.toFixed(1),a.upcoming,a.overdue,a.undated];}));
+  var header=['National Rank','Reporting Area','Type','Target Youth','Youth Trained','Sessions Completed','Scheduled Sessions','Youth Target Achieved (%)','Upcoming Sessions','Overdue Unconfirmed Sessions','Undated Sessions'];
+  var output=[header].concat(rows.map(function(a){return [a.rank,a.name,a.type,a.target,a.trained,a.completed,a.scheduled,a.coverage===null?'':a.coverage.toFixed(1),a.upcoming,a.overdue,a.undated];}));
   var csv=output.map(function(r){return r.map(function(v){var t=String(v==null?'':v);if(/^[=+@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
   var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='First_Aid_District_Performance.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);
@@ -2249,9 +2188,8 @@ function mapHasPublishedCoords(s){
   return typeof s.lat==='number' && typeof s.lng==='number' && isFinite(s.lat) && isFinite(s.lng) && s.lat>=5.7 && s.lat<=10.1 && s.lng>=79.4 && s.lng<=82.2;
 }
 function mapToday(){
-  if(data.fetchedAt && /^\d{4}-\d{2}-\d{2}/.test(data.fetchedAt))return data.fetchedAt.slice(0,10);
-  var d=new Date(), parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
-  var p={};parts.forEach(function(x){p[x.type]=x.value;});return p.year+'-'+p.month+'-'+p.day;
+  // Colombo is UTC+05:30. Classify sessions by local programme date even on cached pages.
+  return new Date(Date.now()+19800000).toISOString().slice(0,10);
 }
 function mapStage(s){
   var v=String(s.status||'').trim().toLowerCase();
@@ -2276,7 +2214,7 @@ function mapPopup(s){
  var st=mapStage(s);return '<div class="map-popup-title">'+safe(s.id)+' · '+safe(s.district)+'</div>'+
   '<div class="map-popup-line">'+safe(s.venue||'Venue not recorded')+'<br>'+safe(s.ds||'DS division not recorded')+'<br>'+safe(formatDate(s.date))+'</div>'+
   '<span class="map-badge map-status-'+st.key+'">'+safe(st.label)+'</span><br>'+
-  '<a class="map-popup-action" href="'+safe(mapCoordsUrl(s))+'" target="_blank" rel="noopener noreferrer">Navigate to pin ↗</a>';
+  '<a class="map-popup-action" href="'+safe(mapCoordsUrl(s))+'" target="_blank" rel="noopener noreferrer">Navigate to pin '+ProgrammeUI.icon('external')+'</a>';
 }
 function mapFiltered(){
  var district=$('district-locations').value, stage=$('mapStatus').value;
@@ -2304,7 +2242,7 @@ function renderLocations(){
    return '<div class="map-location-card">'+
      '<span class="map-swatch map-status-'+st.key+'" style="margin-top:5px"></span>'+
      '<div class="map-location-body"><b>'+safe(s.id)+' · '+safe(s.venue||'Venue TBC')+'</b><small>'+safe(s.district||'District not recorded')+' · '+safe(s.ds||'DS TBC')+' · '+safe(formatDate(s.date))+'</small><span class="map-badge map-status-'+st.key+'">'+safe(st.label)+'</span>'+(published?'':'<small>Coordinates not yet published</small>')+'</div>'+
-     '<button type="button" class="map-card-btn'+(published?'':' secondary')+'" '+(published?'data-map-pin="'+safe(s.id)+'"':'data-detail="'+safe(s.id)+'"')+'>'+(published?'Show pin ↗':'Details')+'</button></div>';
+     '<button type="button" class="map-card-btn'+(published?'':' secondary')+'" '+(published?'data-map-pin="'+safe(s.id)+'"':'data-detail="'+safe(s.id)+'"')+'>'+(published?'Show pin '+ProgrammeUI.icon('external')+'':'Details')+'</button></div>';
  }).join(''):'<div class="map-empty">No training sessions match your filters.</div>';
  $('mapListNote').textContent=shown.length>limit?'Showing the first '+num(limit)+' sessions; refine the district, search, or status filter to narrow the list.':'All matching sessions are listed. Use the filters to explore specific districts or statuses.';
  if(typeof L==='undefined'){
@@ -2338,8 +2276,8 @@ function mapExportCsv(){
  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob), a=document.createElement('a');
  a.href=url;a.download='First_Aid_Filtered_Training_Locations.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
-function openDetail(id){var s=data.sessions.find(function(x){return x.id===id});if(!s)return;$('modalTitle').textContent=s.id+' · '+s.district;var items=[['Date',formatDate(s.date)],['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC'],['District',s.district||'—'],['DS Division',s.ds||'—'],['Venue',s.venue||'—'],['CBO',s.cbo||'Not reported'],['Expected participants',s.expected==null?'Not reported':num(s.expected)],['Programme status',status(s).name],['Map classification',mapStage(s).label]];$('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');$('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
-function exportCsv(which){var rows=filtered(which);var h=['Session ID','Date','Start Time','End Time','District','DS Division','Venue','CBO','Expected Participants','Training Status'];var vals=rows.map(function(s){return [s.id,s.date,s.start,s.end,s.district,s.ds,s.venue,s.cbo,s.expected==null?'':s.expected,status(s).name]});var csv=[h].concat(vals).map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='First_Aid_Training_Sessions.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+function openDetail(id){var s=data.sessions.find(function(x){return x.id===id});if(!s)return;$('modalTitle').textContent=s.id+' · '+s.district;var items=[['Date',formatDate(s.date)],['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC'],['District',s.district||'—'],['DS Division',s.ds||'—'],['Venue',s.venue||'—'],['CBO',s.cbo||'Not reported'],['Expected participants',s.expected==null?'Not reported':num(s.expected)],['Session status',mapStage(s).label]];$('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');$('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
+function exportCsv(which){var rows=filtered(which);var h=['Session ID','Date','Start Time','End Time','District','DS Division','Venue','CBO','Expected Participants','Training Status'];var vals=rows.map(function(s){return [s.id,s.date,s.start,s.end,s.district,s.ds,s.venue,s.cbo,s.expected==null?'':s.expected,mapStage(s).label]});var csv=[h].concat(vals).map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='First_Aid_Training_Sessions.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function openMobileNav(){
   $('sidebar').classList.add('open');
   $('mobileNavBackdrop').classList.add('open');
@@ -2355,7 +2293,7 @@ function closeMobileNav(restoreFocus){
   document.body.classList.remove('drawer-open');
   if(wasOpen && restoreFocus && window.matchMedia('(max-width:820px)').matches)$('mobiletoggle').focus();
 }
-function setSection(name){current=name;document.querySelectorAll('.section').forEach(function(s){s.classList.toggle('active',s.id==='sec-'+name)});document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){var isActive=b.dataset.section===name;b.classList.toggle('active',isActive);if(isActive)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('crumbTitle').textContent={overview:'National dashboard',sessions:'Training sessions',locations:'Training locations',districts:'District performance',resources:'Learning resources'}[name]||name;closeMobileNav(false);if(webDataLoaded&&!(data.reliability&&['summary','unavailable'].indexOf(data.reliability.mode)>=0)){if(name==='sessions')renderTable('sessions');if(name==='districts')renderDistricts();if(name==='locations')renderLocations();}if(name==='overview'&&homeMap)setTimeout(function(){homeMap.invalidateSize()},100);window.scrollTo(0,0)}
+function setSection(name){current=name;document.querySelectorAll('.section').forEach(function(s){s.classList.toggle('active',s.id==='sec-'+name)});document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){var isActive=b.dataset.section===name;b.classList.toggle('active',isActive);if(isActive)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('crumbTitle').textContent={overview:'National dashboard',sessions:'Training sessions',locations:'Training locations',districts:'District performance',resources:'Learning resources',calendar:'Training calendar',gallery:'Photo gallery'}[name]||name;closeMobileNav(false);if(webDataLoaded&&!(data.reliability&&['summary','unavailable'].indexOf(data.reliability.mode)>=0)){if(name==='sessions')renderTable('sessions');if(name==='districts')renderDistricts();if(name==='locations')renderLocations();}if(name==='overview'&&homeMap)setTimeout(function(){homeMap.invalidateSize()},100);window.scrollTo(0,0)}
 // The dashboard renderer keeps the comparison up to date even while it is closed.
 (function bindCboDialog(){
   var dialog=$('cbo-dialog'), launcher=$('cbo-progress');
@@ -2373,12 +2311,17 @@ function setSection(name){current=name;document.querySelectorAll('.section').for
   });
 })();
 
-document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){renderTable('sessions')};el.addEventListener('input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
+document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){sessionPage=1;renderTable('sessions')};el.addEventListener(el.tagName==='SELECT'?'change':'input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
+ProgrammeUI.bind(function(){
+  var full=!!data.dashboard && !['summary','unavailable'].includes((data.reliability||{}).mode);
+  return {areas:full?dpBuildAreas():[],selected:dpSelected,partners:full?cboSummary(data):null,
+    momentum:full?data.dashboard.momentum:null};
+});
 $('mapStatus').addEventListener('change',renderLocations);
 $('mapSearch').addEventListener('input',webDebounce(renderLocations,220));
 $('mapMappedOnly').addEventListener('change',renderLocations);
 $('mapCSV').addEventListener('click',mapExportCsv);
-$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d){setSection('sessions');$('district-sessions').value=d.dataset.district;renderTable('sessions')}var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto){setSection('sessions');$('district-sessions').value=goto.dataset.dpSeeSessions;renderTable('sessions');}});
+$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=d.dataset.district;renderTable('sessions')}var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=goto.dataset.dpSeeSessions;renderTable('sessions');}});
 
 // NYFA National Training Momentum v2.0
 // Replace the old momentum block with this full block.
@@ -2999,7 +2942,7 @@ $('mapReset').addEventListener('click',function(){$('district-locations').value=
     launch.setAttribute('aria-haspopup', 'dialog');
     launch.innerHTML =
       '<span>' +
-      '<strong>↗ Training Momentum</strong>' +
+      '<strong>'+ProgrammeUI.icon('trend')+' Training Momentum</strong>' +
       '<small id="nyfa-mtm-preview-detail">Recent-week analytics</small>' +
       '</span>' +
       '<span id="nyfa-mtm-preview" aria-hidden="true"></span>';
@@ -3021,7 +2964,7 @@ $('mapReset').addEventListener('click',function(){$('district-locations').value=
             '<h2 id="nyfa-mtm-title">National Training Momentum</h2>' +
             '<p id="nyfa-mtm-summary">Recent-week implementation analytics</p>' +
           '</div>' +
-          '<button class="nyfa-mtm-close" id="nyfa-mtm-close" type="button">✕ Exit</button>' +
+          '<button class="nyfa-mtm-close" id="nyfa-mtm-close" type="button">'+ProgrammeUI.icon('close')+' Exit</button>' +
         '</div>' +
 
         '<div class="nyfa-mtm-body">' +
@@ -3342,11 +3285,11 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
 })();
 </script>
 <script src="./smart-map.js"></script>
-<script src="./phase1-ui.js" defer></script>
-<script src="./home-map-expand.js" defer></script>
-<script src="./nyfa-district-gallery.js?v=3" defer></script>
-<script src="./nyfa-home-photo-banner.js?v=4" defer></script>
-<script src="./nyfa-district-explorer.js" defer></script>
+<script src="./phase1-ui.js?v=2" defer></script>
+<script src="./home-map-expand.js?v=2" defer></script>
+<script src="./nyfa-district-gallery.js?v=4" defer></script>
+<script src="./nyfa-home-photo-banner.js?v=5" defer></script>
+<script src="./nyfa-district-explorer.js?v=2" defer></script>
 <!-- NYFA Modern Filter Chips | Presentation only | v1.0 -->
 <style id="nyfa-filter-chip-styles">
   .nyfa-filter-strip {
@@ -3423,7 +3366,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     {section:'districts', anchor:'.dp-toolbar', count:'dpCount', noun:'reporting areas', fields:[
       ['dpArea','Area'],['dpSearch','Search']
     ]},
-    {section:'calendar', anchor:'.nyfa-cal-filters', count:'nyfa-cal-total', noun:'programmes this month', reset:'nyfa-cal-reset', fields:[
+    {section:'calendar', anchor:'#cal-fields', count:'nyfa-cal-total', noun:'programmes', reset:'nyfa-cal-reset', fields:[
       ['nyfa-cal-district','District'],['nyfa-cal-cbo','CBO'],['nyfa-cal-status','Status'],
       ['nyfa-cal-date','Date'],['nyfa-cal-search','Search']
     ]}
@@ -3499,7 +3442,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       var x = document.createElement('span');
       x.className = 'nyfa-filter-x';
       x.setAttribute('aria-hidden','true');
-      x.textContent = '×';
+x.innerHTML = ProgrammeUI.icon('close');
       button.appendChild(caption);
       button.appendChild(x);
       button.addEventListener('click',function () {clearField(f[0]);queueUpdate();});
@@ -3735,7 +3678,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     var overview=get('sec-overview'), refresh=get('refreshBtn');
     if (!overview || !refresh || get('nyfa-presentation')) return;
 
-    var icon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4"/></svg>';
+    var icon=ProgrammeUI.icon('present');
     var openButton=node('button','nyfa-present-launch');
     openButton.type='button';openButton.id='nyfa-present-launch';
     openButton.setAttribute('aria-label','Present national dashboard full screen');
@@ -3749,18 +3692,18 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     root.innerHTML=`
       <header class="nyfa-pres-header">
         <div class="nyfa-pres-brand">
-          <span class="nyfa-pres-emblem" aria-hidden="true">✚</span>
+          <span class="nyfa-pres-emblem" aria-hidden="true">${ProgrammeUI.icon('present')}</span>
           <div><div class="nyfa-pres-eyebrow">Ministry of Health · Sri Lanka</div>
             <div class="nyfa-pres-brand-title">National Youth First Aid Programme</div></div>
         </div>
         <div class="nyfa-pres-header-actions">
-          <button type="button" class="nyfa-pres-button" id="nyfa-pres-refresh" title="Refresh dashboard data">↻ <span class="nyfa-pres-refresh-label">Refresh data</span></button>
-          <button type="button" class="nyfa-pres-button nyfa-pres-close" id="nyfa-pres-exit">✕ Exit</button>
+          <button type="button" class="nyfa-pres-button" id="nyfa-pres-refresh" aria-label="Refresh dashboard data">${ProgrammeUI.icon('refresh')} <span class="nyfa-pres-refresh-label">Refresh data</span></button>
+          <button type="button" class="nyfa-pres-button nyfa-pres-close" id="nyfa-pres-exit">${ProgrammeUI.icon('close')} Exit</button>
         </div>
       </header>
       <div class="nyfa-pres-main" id="nyfa-pres-main">
         <section class="nyfa-pres-slide" id="nyfa-pres-slide-0">
-          <div class="nyfa-pres-kicker">National snapshot · Verified reporting</div>
+          <div class="nyfa-pres-kicker">National snapshot · Programme reporting</div>
           <h1 class="nyfa-pres-title">National programme overview</h1>
           <p class="nyfa-pres-sub">Current national training figures, drawn directly from the existing website dashboard.</p>
           <div class="nyfa-pres-kpis" id="nyfa-pres-kpis"></div>
@@ -3779,7 +3722,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
           <p class="nyfa-pres-sub">Leading reporting areas by achieved share of their own targets. Missing targets are not estimated.</p>
           <div class="nyfa-pres-chart-grid">
             <div class="nyfa-pres-card"><div class="nyfa-pres-card-title">Target achievement by reporting area</div>
-              <div class="nyfa-pres-card-note">Up to nine areas with reported targets and attendance, as displayed by the District Performance dashboard.</div>
+              <div class="nyfa-pres-card-note">Top nine areas with a target and reported training.</div>
               <div id="nyfa-pres-chart"></div>
             </div>
             <div class="nyfa-pres-card"><div class="nyfa-pres-card-title">Reporting insights</div>
@@ -3791,21 +3734,40 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
         <section class="nyfa-pres-slide" id="nyfa-pres-slide-2" hidden>
           <div class="nyfa-pres-kicker">Geographic overview · Published coordinates</div>
           <h1 class="nyfa-pres-title">Training across Sri Lanka</h1>
-          <p class="nyfa-pres-sub">Interactive venue map. Click the markers to view sessions; use + / − to zoom and drag to explore.</p>
+          <p class="nyfa-pres-sub">Interactive venue map. Select a marker to explore training sessions at that venue.</p>
           <div class="nyfa-pres-map-slot" id="nyfa-pres-map-slot"></div>
         </section>
-      </div>
+      <section class="nyfa-pres-slide" id="nyfa-pres-slide-3" hidden>
+        <div class="nyfa-pres-kicker">Training partners</div><h1 class="nyfa-pres-title">CBO progress</h1>
+        <p class="nyfa-pres-sub">Completion is measured against all dated plans and confirmed completions. Undated plans are excluded.</p>
+        <div class="nyfa-pres-card" id="nyfa-pres-partners"></div>
+      </section>
+      <section class="nyfa-pres-slide" id="nyfa-pres-slide-4" hidden>
+        <div class="nyfa-pres-kicker">Weekly reporting</div><h1 class="nyfa-pres-title">Training momentum</h1>
+        <p class="nyfa-pres-sub">Verified youth attendance and completed sessions over six weeks.</p>
+        <div class="nyfa-pres-card" id="nyfa-pres-momentum"></div>
+      </section>
+      <section class="nyfa-pres-slide" id="nyfa-pres-slide-5" hidden>
+        <figure><img id="nyfa-pres-image" alt="" hidden><figcaption>
+          <h1 class="nyfa-pres-title">Training in Action</h1><span id="nyfa-pres-caption"></span>
+        </figcaption></figure>
+      </section>
+    </div>
       <footer class="nyfa-pres-footer">
         <span class="nyfa-pres-source" id="nyfa-pres-source">Dashboard data source</span>
         <nav class="nyfa-pres-steps" aria-label="Presentation slides">
           <button type="button" class="nyfa-pres-tab" data-pres-slide="0" aria-current="step">Overview</button>
           <button type="button" class="nyfa-pres-tab" data-pres-slide="1">Districts</button>
           <button type="button" class="nyfa-pres-tab" data-pres-slide="2">Map</button>
+        <button type="button" class="nyfa-pres-tab" data-pres-slide="3">CBOs</button>
+        <button type="button" class="nyfa-pres-tab" data-pres-slide="4">Momentum</button>
+        <button type="button" class="nyfa-pres-tab" data-pres-slide="5">Photos</button>
         </nav>
         <div class="nyfa-pres-header-actions">
-          <button type="button" class="nyfa-pres-button" id="nyfa-pres-prev" aria-label="Previous slide" disabled>←</button>
-          <span class="nyfa-pres-footer-counter" id="nyfa-pres-counter">1 / 3</span>
-          <button type="button" class="nyfa-pres-button" id="nyfa-pres-next" aria-label="Next slide">→</button>
+        <button type="button" class="nyfa-pres-button" id="nyfa-pres-auto" aria-label="Start rotation"></button>
+        <button type="button" class="nyfa-pres-button" id="nyfa-pres-prev" aria-label="Previous slide">${ProgrammeUI.icon('prev')}</button>
+        <span class="nyfa-pres-footer-counter" id="nyfa-pres-counter"></span>
+        <button type="button" class="nyfa-pres-button" id="nyfa-pres-next" aria-label="Next slide">${ProgrammeUI.icon('next')}</button>
         </div>
       </footer>`;
     overview.appendChild(root);
@@ -3815,7 +3777,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       {id:'kYouthTrained',label:'Youth trained',hint:'Reported trainee attendance',accent:true},
       {id:'kCompleted',label:'Sessions completed',hint:'Confirmed completion records'},
       {id:'kCoverage',label:'Target achieved',hint:'Trained ÷ programme target',accent:true},
-      {value:get('kScheduled'),label:'Scheduled sessions',hint:'Dated sessions not confirmed completed'}
+      {value:get('kScheduled'),label:'Not yet completed',hint:'Dated sessions not confirmed completed'}
     ];
     var kpis=get('nyfa-pres-kpis');
     specs.forEach(function(spec){
@@ -3852,45 +3814,107 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       if(state.refreshFrame)cancelAnimationFrame(state.refreshFrame);
       state.refreshFrame=requestAnimationFrame(function(){
         state.refreshFrame=0;updateSnapshot();
-        if(state.active&&state.slide===1)buildDistricts();
+        updateSlide();
       });
     }
-    function prepDistrictData(){
-      // Use the original renderer, not new calculations. Restore overview immediately.
-      var districtNav=document.querySelector('.navbtn[data-section="districts"]');
-      var overviewNav=document.querySelector('.navbtn[data-section="overview"]');
-      if(!districtNav||!overviewNav)return;
-      districtNav.click();overviewNav.click();
+  const UI=window.ProgrammeUI;
+  const slides=Array.from(root.querySelectorAll('.nyfa-pres-slide'));
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer, playing=false;
+  const autoButton=get('nyfa-pres-auto');
+  function scheduleSlides(){
+    clearTimeout(timer);
+    const label=playing?'Pause rotation':'Start rotation';
+    autoButton.title=label;
+    autoButton.setAttribute('aria-label',label);
+    autoButton.innerHTML=UI.icon(playing?'pause':'play');
+    if(state.active && playing && !document.hidden)timer=setTimeout(()=>{
+      showSlide(state.slide===4&&!highlight?0:state.slide+1);
+    },12000);
+  }
+  autoButton.onclick=()=>{playing=!playing;scheduleSlides();if(playing&&state.slide===5)showPhoto()};
+  root.querySelectorAll('[data-pres-slide]').forEach((button,i)=>{
+    button.setAttribute('aria-label',button.textContent);
+    button.title=button.textContent;
+    button.innerHTML=UI.icon(['overview','districts','locations','compare','trend','gallery'][i])+'<span>'+button.textContent+'</span>';
+  });
+  document.addEventListener('visibilitychange',scheduleSlides);
+  if(motion.addEventListener)motion.addEventListener('change',()=>{if(motion.matches){playing=false;scheduleSlides()}});
+  let highlight=null;
+  document.addEventListener('nyfa:highlight',event=>{
+    highlight=event.detail;
+    if(!highlight||(state.active&&state.slide===5&&playing))showPhoto();
+  });
+  function showPhoto(){
+    const photo=get('nyfa-pres-image');
+    const caption=get('nyfa-pres-caption');
+    if(!highlight){
+      photo.hidden=true;photo.removeAttribute('src');
+      caption.textContent='No eligible photographs are available.';
+      return;
     }
-    function buildDistricts(){
-      var holder=get('nyfa-pres-chart');holder.replaceChildren();
-      var src=get('dpChart');
-      var rows=src?src.querySelectorAll('.dp-chart-row'):[];
-      if(!rows.length){holder.appendChild(node('p','nyfa-pres-muted',
-        (src&&src.textContent.trim())||'District figures will appear when live reporting data is available.'));}
-      else Array.prototype.forEach.call(rows,function(row){
-        var name=row.querySelector('.dp-chart-name'),fill=row.querySelector('.dp-chart-fill'),pct=row.querySelector('.dp-chart-value');
-        if(!name||!pct)return;
-        var line=node('div','nyfa-pres-chart-row');
-        var n=node('span','nyfa-pres-chart-name',name.textContent.trim());n.title=n.textContent;line.appendChild(n);
-        var track=node('div','nyfa-pres-chart-track'),bar=node('div','nyfa-pres-chart-fill');
-        var w=fill?parseFloat(fill.style.width):0;
-        bar.style.width=(Number.isFinite(w)?Math.max(0,Math.min(100,w)):0)+'%';
-        track.appendChild(bar);line.appendChild(track);line.appendChild(node('span','nyfa-pres-chart-pct',pct.textContent.trim()));
-        holder.appendChild(line);
-      });
-      var insights=get('nyfa-pres-insights');insights.replaceChildren();
-      var source=get('dpInsights');var cards=source?source.querySelectorAll('.dp-insight'):[];
-      if(!cards.length){insights.appendChild(node('p','nyfa-pres-muted','Reporting insights will appear when district data becomes available.'));}
-      else Array.prototype.forEach.call(cards,function(card){
-        var icon=card.querySelector('.dp-insight-symbol'),title=card.querySelector('.dp-insight-text b'),info=card.querySelector('.dp-insight-text span');
-        var entry=node('div','nyfa-pres-insight');
-        entry.appendChild(node('span','nyfa-pres-insight-symbol',icon?icon.textContent.trim():'•'));
-        var copy=node('div');copy.appendChild(node('div','nyfa-pres-insight-title',title?title.textContent.trim():''));
-        copy.appendChild(node('div','nyfa-pres-insight-note',info?info.textContent.trim():''));
-        entry.appendChild(copy);insights.appendChild(entry);
-      });
-    }
+    photo.hidden=false;photo.src=highlight.url;photo.alt=highlight.alt;
+    caption.textContent=highlight.district;
+  }
+  function buildDistricts(){
+    const areas=UI.snapshot().areas;
+    const top=areas.filter(a=>a.rank).sort((a,b)=>b.coverage-a.coverage).slice(0,9);
+    get('nyfa-pres-chart').innerHTML=top.map(a=>`<div class="nyfa-pres-chart-row">
+      <span class="nyfa-pres-chart-name">${a.rank}. ${a.name}</span>${UI.bar(a.coverage)}
+      <span class="nyfa-pres-chart-pct">${UI.pct(a.coverage)}</span></div>`).join('')||'No ranked areas in this update.';
+    const items=[
+      ['districts',areas.filter(a=>a.trained>0||a.completed>0).length,'Areas with reported training'],
+      ['target',areas.filter(a=>a.target).length,'Areas with confirmed targets'],
+      ['calendar',areas.reduce((n,a)=>n+a.upcoming,0),'Upcoming sessions'],
+      ['clock',areas.reduce((n,a)=>n+a.overdue,0),'Past sessions awaiting confirmation']
+    ];
+    get('nyfa-pres-insights').innerHTML=areas.length?items.map(([name,n,title])=>
+      `<div class="nyfa-pres-insight"><span class="nyfa-pres-insight-symbol">${UI.icon(name)}</span>
+      <div><div class="nyfa-pres-insight-title">${UI.number(n)}</div><div class="nyfa-pres-insight-note">${title}</div></div></div>`).join(''):'Area data unavailable.';
+  }
+  function buildPartners(){
+    const summary=UI.snapshot().partners,holder=get('nyfa-pres-partners');
+    if(!summary){holder.textContent='Partner figures are unavailable in this update.';return}
+    const fields=[['Total sessions',r=>UI.number(r.total)],['Completed',r=>UI.number(r.completed)],
+      ['Not yet completed',r=>UI.number(r.scheduled)],['Completion',r=>UI.pct(r.rate)+(r.rate==null?'':UI.bar(r.rate))],
+      ['Youth trained',r=>UI.number(r.youth)],['Average attendance',r=>UI.number(r.average)]];
+    holder.innerHTML=`<table class="ui-table"><thead><tr><th>Measure</th>${summary.rows.map(r=>`<th>${r.name}</th>`).join('')}</tr></thead>
+      <tbody>${fields.map(([label,format])=>`<tr><th scope="row">${label}</th>${summary.rows.map(r=>`<td>${format(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const detail=summary.notes.slice();
+    if(summary.fromSchedule||summary.fromReporting)detail.push('Includes district assignments for missing CBOs.');
+    if(detail.length)holder.appendChild(node('p','nyfa-pres-card-note',detail.join(' ')));
+  }
+  function buildMomentum(){
+    const m=UI.snapshot().momentum,holder=get('nyfa-pres-momentum');
+    if(!m?.available||!Array.isArray(m.days)){holder.textContent='Weekly results are unavailable in this update.';return}
+    const today=new Date(Date.now()+19800000);
+    today.setUTCHours(0,0,0,0);
+    const day=86400000, monday=+today-((today.getUTCDay()+6)%7)*day,first=monday-35*day;
+    const weeks=Array.from({length:6},(_,i)=>({
+      date:new Date(first+7*i*day).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),
+      sessions:0,youth:0,missing:false
+    }));
+    m.days.forEach(record=>{
+      const date=Date.parse(record.date+'T00:00:00Z');
+      const week=weeks[Math.floor((date-first)/(7*day))];
+      if(!week||date>today)return;
+      week.sessions+=Number(record.sessions)||0;
+      week.youth+=Number(record.youth)||0;
+      if(record.attendanceReported!=null&&record.attendanceReported<record.sessions)week.missing=true;
+    });
+    const max=Math.max(1,...weeks.map(w=>w.youth));
+    holder.innerHTML=`<div class="ui-week"><span>Week of</span><span>Youth trained</span><span>Sessions</span></div>`+
+      weeks.map((w,i)=>`<div class="ui-week"><span>${w.date}${i===5?' *':''}</span>
+      <span>${UI.bar(w.youth,max)}<b>${UI.number(w.youth)}${w.missing?' †':''}</b></span><b>${UI.number(w.sessions)}</b></div>`).join('')+
+      `<p class="nyfa-pres-card-note">* Current week to date. Undated sessions are excluded.${weeks.some(w=>w.missing)?' † Some attendance reports are pending.':''}</p>`;
+  }
+  function updateSlide(){
+    if(!state.active)return;
+    if(state.slide===1)buildDistricts();
+    if(state.slide===3)buildPartners();
+    if(state.slide===4)buildMomentum();
+  }
+
     function notifyMapResize(){
       requestAnimationFrame(function(){
         window.dispatchEvent(new Event('resize'));
@@ -3915,19 +3939,19 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     }
     function showSlide(idx){
       if(!state.active)return;
-      idx=Math.max(0,Math.min(2,idx));
+      idx=(idx+slides.length)%slides.length;
       if(state.slide===2&&idx!==2)restoreMap();
       state.slide=idx;
-      for(var i=0;i<3;i++)get('nyfa-pres-slide-'+i).hidden=(i!==idx);
+      slides.forEach((slide,i)=>slide.hidden=i!==idx);
       root.querySelectorAll('[data-pres-slide]').forEach(function(button){
         if(Number(button.dataset.presSlide)===idx)button.setAttribute('aria-current','step');
         else button.removeAttribute('aria-current');
       });
-      get('nyfa-pres-prev').disabled=idx===0;
-      get('nyfa-pres-next').disabled=idx===2;
-      get('nyfa-pres-counter').textContent=(idx+1)+' / 3';
+      get('nyfa-pres-counter').textContent=(idx+1)+' / '+slides.length;
       get('nyfa-pres-main').scrollTop=0;
-      if(idx===1){prepDistrictData();buildDistricts();}
+      updateSlide();
+      if(idx===5)showPhoto();
+      scheduleSlides();
       if(idx===2)mountMap();
       updateSnapshot();
     }
@@ -3938,7 +3962,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       var overviewNav=document.querySelector('.navbtn[data-section="overview"]');
       if(overviewNav&&!overview.classList.contains('active'))overviewNav.click();
       root.hidden=false;
-      state.active=true;state.slide=0;
+      state.active=true;state.slide=0;playing=!motion.matches;
       document.body.classList.add('nyfa-presenting');
       updateSnapshot();showSlide(0);root.focus();
       // Native browser fullscreen is best for projectors; CSS overlay is the fallback.
@@ -3950,7 +3974,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
     }
     function stop(){
       if(!state.active)return;
-      state.active=false;
+      state.active=false;playing=false;clearTimeout(timer);
       restoreMap();root.hidden=true;
       document.body.classList.remove('nyfa-presenting');
       if(document.fullscreenElement===root&&document.exitFullscreen){
@@ -3984,7 +4008,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
         var buttons=Array.from(root.querySelectorAll('button:not(:disabled):not([hidden]),a[href]')).filter(function(n){return n.getClientRects().length>0;});
         if(!buttons.length)return;
         var first=buttons[0],last=buttons[buttons.length-1];
-        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        if(e.shiftKey&&(document.activeElement===first||document.activeElement===root)){e.preventDefault();last.focus();}
         else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
       }
     });
@@ -3992,7 +4016,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
       if(state.active&&state.fullscreen&&!document.fullscreenElement)stop();
     });
     ['kTargetYouth','kYouthTrained','kCompleted','kCoverage','progressPct',
-     'progressTrained','progressTarget','dashboardSource','syncState','dpChart','dpInsights']
+     'progressTrained','progressTarget','dashboardSource','syncState']
      .forEach(function(id){var target=get(id);if(target)new MutationObserver(scheduleSnapshot).observe(target,{childList:true,characterData:true,subtree:true});});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
@@ -4442,108 +4466,7 @@ select:focus-visible {
 }
 </style>
 
-<style>
-.nyfa-edition-tabs .resource-lang {
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
 
-.nyfa-edition-tabs .resource-lang:hover {
-  border-color: #28656D;
-  background: #D6E6E8;
-}
-
-.nyfa-edition-tabs .resource-lang[aria-pressed="true"] {
-  background: #28656D;
-  color: white;
-  border-color: #28656D;
-}
-
-.nyfa-edition-message {
-  background: #F1F5F6;
-  border: 1px solid #D5DFE2;
-  border-radius: 10px;
-  padding: 13px;
-  margin-top: 8px;
-  width: 100%;
-  font-size: 12px;
-  color: #526770;
-}
-</style>
-
-<script>
-(function () {
-  const cards = document.querySelectorAll(
-    '#sec-resources .resource-card'
-  );
-
-  cards.forEach(card => {
-    const heading = card.querySelector('h3');
-
-    if (!heading) return;
-
-    const title = heading.textContent.trim();
-
-    if (!title.includes('Pocketbook') &&
-        !title.includes('Manual')) return;
-
-    const languages = card.querySelector(
-      '.resource-languages'
-    );
-
-    const bottom = card.querySelector(
-      '.resource-card-bottom'
-    );
-
-    if (!languages || !bottom) return;
-
-    languages.classList.add('nyfa-edition-tabs');
-
-    const editions = Array.from(
-      languages.querySelectorAll('.resource-lang')
-    ).map(el => el.textContent.trim());
-
-    languages.innerHTML = '';
-
-    bottom.innerHTML =
-      '<div class="nyfa-edition-message">' +
-      'Select a language to check availability.' +
-      '</div>';
-
-    bottom.setAttribute('aria-live', 'polite');
-
-    editions.forEach(language => {
-      const button = document.createElement('button');
-
-      button.type = 'button';
-      button.className = 'resource-lang';
-      button.textContent = language;
-      button.setAttribute('aria-pressed', 'false');
-
-      button.addEventListener('click', () => {
-
-        languages.querySelectorAll('button')
-          .forEach(b => {
-            b.setAttribute(
-              'aria-pressed',
-              String(b === button)
-            );
-          });
-
-        const message = bottom.querySelector(
-          '.nyfa-edition-message'
-        );
-
-        message.innerHTML =
-          '<strong>' + language + ' Edition</strong>' +
-          '<br>Coming soon — PDF not yet available.';
-      });
-
-      languages.appendChild(button);
-    });
-  });
-})();
-</script>
 
 </body>
 </html>

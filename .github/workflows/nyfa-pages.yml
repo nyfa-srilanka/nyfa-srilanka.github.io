@@ -30,7 +30,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir -p public
-          cp index.html bridge.js phase1-ui.js smart-map.js home-map-expand.js training-calendar.js nyfa-district-gallery.js nyfa-home-photo-banner.js nyfa-district-explorer.js favicon.png nyfa-share.png public/
+          cp index.html programme-ui.js programme-ui.css bridge.js phase1-ui.js smart-map.js home-map-expand.js training-calendar.js nyfa-district-gallery.js nyfa-home-photo-banner.js nyfa-district-explorer.js favicon.png nyfa-share.png public/
       - name: Build up-to-date public data snapshot
         env:
           NYFA_PUBLIC_API_URL: 'https://script.google.com/macros/s/AKfycbw5_o8mL02CWGa3vNILnP4OIe6Mmr_8q7_daVj8VYlvIvMewa9CnhqiS83QmfFSGrCU/exec'
@@ -46,6 +46,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/nyfa-gallery-venv"
           "$RUNNER_TEMP/nyfa-gallery-venv/bin/python" -m pip install --disable-pip-version-check 'Pillow>=11,<13'
           "$RUNNER_TEMP/nyfa-gallery-venv/bin/python" scripts/build_gallery.py public
+
+      - name: Retrieve public Tamil handbook cover
+        continue-on-error: true
+        timeout-minutes: 1
+        run: '"$RUNNER_TEMP/nyfa-gallery-venv/bin/python" scripts/handbook_cover.py'
 
       - name: Remove unconfirmed gallery outputs if publishing was interrupted
         run: |

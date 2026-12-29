@@ -76,7 +76,7 @@
     button.type = 'button';
     button.id = BUTTON_ID;
     button.className = 'nyfa-expand-home-map';
-    button.textContent = '⤢ Expand map';
+    button.innerHTML = ProgrammeUI.icon('expand') + ' Expand map';
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'leafletHomeMap');
     button.setAttribute('aria-label', 'Expand homepage training map');
@@ -94,7 +94,7 @@
 
       document.body.classList.remove('nyfa-home-map-expanded');
       document.body.style.overflow = oldOverflow;
-      button.textContent = '⤢ Expand map';
+      button.innerHTML = ProgrammeUI.icon('expand') + ' Expand map';
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-label', 'Expand homepage training map');
       updateLeafletSize();
@@ -107,7 +107,7 @@
       oldOverflow = document.body.style.overflow;
       document.body.classList.add('nyfa-home-map-expanded');
       document.body.style.overflow = 'hidden';
-      button.textContent = '✕ Close expanded map';
+      button.innerHTML = ProgrammeUI.icon('close') + ' Close expanded map';
       button.setAttribute('aria-expanded', 'true');
       button.setAttribute('aria-label', 'Close expanded homepage map');
       updateLeafletSize();
