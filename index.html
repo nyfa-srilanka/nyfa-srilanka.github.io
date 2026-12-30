@@ -676,7 +676,7 @@
 </style>
 <!-- End NYFA Micro-Animations -->
 
-<link rel="stylesheet" href="./programme-ui.css?v=1">
+<link rel="stylesheet" href="./programme-ui.css?v=2">
 </head>
 <body>
 <!-- NYFA STARTUP + PARTNERSHIPS v2.1 | Paste ONCE immediately after <body> -->
@@ -1039,7 +1039,17 @@
   <p class="footnote"><b>Data integrity:</b> Achievements are taken from the Dashboard tab, not estimated from the training calendar. The map displays only sessions with location coordinates. This website does not display NYSC contact names or phone numbers.</p>
 </section>
 <section class="section" id="sec-sessions">
-  <div class="page-head"><div><div class="eyebrow">Operational schedule</div><h1 class="h1">Training sessions</h1></div>
+  <div class="page-head"><div><div class="eyebrow">Operational schedule</div><h1 class="h1">Training sessions</h1></div></div>
+  <section class="recent-panel" aria-labelledby="recent-title">
+    <div class="recent-heading">
+      <h2 id="recent-title"><i data-icon="sessions"></i>Recently completed</h2>
+      <button type="button" id="recent-more" aria-expanded="false" aria-controls="recent-list" hidden><span>Show more</span><i data-icon="down"></i></button>
+    </div>
+    <div id="recent-list"></div>
+    <p id="recent-note">Loading training reports…</p>
+  </section>
+  <div class="recent-directory" id="session-directory">
+    <h2>All sessions</h2>
     <button class="ui-btn" id="csv-sessions" type="button"><i data-icon="download"></i>Export CSV</button></div>
   <div class="tablepanel">
     <div class="filters ui-filters">
@@ -1511,6 +1521,7 @@ $('dashboardSource').textContent=demo?'DEMONSTRATION DATA ONLY · These values a
   webSafeSection('Data Checks',renderDataChecks);
   webSafeSection('National progress',renderProgress);
   webSafeSection('CBO progress',renderCboProgress);
+  webSafeSection('Recently completed',renderRecentSessions);
   if(data.reliability && ['summary','unavailable'].indexOf(data.reliability.mode)>=0){
     $('upcoming').innerHTML='<div class="empty">Session details are unavailable in a historical KPI-only backup.</div>';
     $('homeMappedCount').textContent='—';
@@ -1530,6 +1541,12 @@ $('dashboardSource').textContent=demo?'DEMONSTRATION DATA ONLY · These values a
   if(current==='locations')webSafeSection('Training map',renderLocations);
 }
 
+function shortCbo(value){
+  var raw=String(value||'').trim(), key=raw.toLowerCase().replace(/[^a-z]/g,'');
+  if(key==='slsm'||/saukh?yadh?ana/.test(key))return 'SLSM';
+  if(/stjohn|saintjohn/.test(key)||key==='sja'||key==='sjasl')return 'St John';
+  return raw;
+}
 // The Master Schedule supplies the open workload. Reported totals come from
 // the verified, all-date breakdown, independent of the weekly chart window.
 function cboSummary(payload) {
@@ -1541,16 +1558,14 @@ function cboSummary(payload) {
   });
   var notes=[], derived={scheduled:0,completed:0};
   function org(record, field, count) {
-    var raw=String(record.cbo||'').trim(), key=raw.toLowerCase().replace(/[^a-z]/g,'');
+    var raw=shortCbo(record.cbo);
     if(!raw) {
       var district=String(record.district||'').trim().toLowerCase().replace(/\s+district$/,'');
       var match=Object.prototype.hasOwnProperty.call(fallback,district)?fallback[district]:null;
       if(match && field) derived[field]+=count;
       return rows[match==='slsm'?0:match==='john'?1:2];
     }
-    if(key==='slsm'||/saukh?yadh?ana/.test(key))return rows[0];
-    if(key.indexOf('stjohn')!==-1||key.indexOf('saintjohn')!==-1||key==='sja'||key==='sjasl')return rows[1];
-    return rows[2];
+    return rows[raw==='SLSM'?0:raw==='St John'?1:2];
   }
   function number(n) {
     return n!=null && String(n).trim()!=='' && Number.isSafeInteger(Number(n)) && Number(n)>=0 ? Number(n) : null;
@@ -1994,6 +2009,93 @@ function renderUpcoming(){
 }
 function fillFilters(){var all=['<option value="">All districts</option>'].concat(AREA_NAMES.map(function(n){return '<option value="'+safe(n)+'">'+safe(n)+'</option>'})).join('');document.querySelectorAll('.districtFilter').forEach(function(el){var v=el.value;el.innerHTML=all;el.value=v||''});}
 function filtered(which){var query=String(($('search-'+which)||{}).value||'').toLowerCase().trim();var district=String(($('district-'+which)||{}).value||'');var state=String(($('status-'+which)||{}).value||'');return data.sessions.filter(function(s){return (!district||s.district===district)&&(!state||mapStage(s).key===state)&&(!query||[s.id,s.date,s.district,s.ds,s.venue,s.cbo].join(' ').toLowerCase().indexOf(query)>=0)})}
+// Training dates and attendance come from verified reports. The schedule can
+// supply a venue only for an unambiguous match, never the attendance itself.
+var reportedSessions=new Map();
+function recentReports(payload,today){
+  var dash=payload.dashboard||{}, m=dash.momentum||{};
+  if(dash.available!==true || m.available===false || !Array.isArray(m.breakdown) ||
+     (payload.reliability && /^(summary|unavailable)$/.test(payload.reliability.mode)))return [];
+  var schedule=new Map(), ids=new Set(), duplicates=new Set(), groups=new Map();
+  var days=new Map((m.days||[]).map(function(d){return [d.date,d]}));
+  var missing=Number(m.missingAttendance)>0 || Number((dash.quality||{}).missingAttendance)>0;
+  function clean(value){return String(value==null?'':value).trim()}
+  function count(value){return /^\d+$/.test(clean(value)) && Number.isSafeInteger(+value)?+value:null}
+  function key(r){return r.date+'|'+dpKey(r.district)}
+  function differs(a,b){return a && b && a.toLowerCase()!==b.toLowerCase()}
+  (payload.sessions||[]).forEach(function(s){
+    var id=clean(s.id).toUpperCase();
+    if(ids.has(id))duplicates.add(id);
+    ids.add(id);
+    if(s.completedInRegister!==true || !s.date || !dpKey(s.district))return;
+    var k=key(s);
+    schedule.set(k,schedule.has(k)?null:s);
+  });
+  m.breakdown.forEach(function(r){
+    var date=clean(r.date), n=count(r.sessions), y=count(r.youth);
+    if(!n || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date>today ||
+       !isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date)return;
+    var k=key(r), day=days.get(date);
+    var group=groups.get(k)||{date:date,district:clean(r.district),ds:clean(r.ds),
+      cbos:new Set(),sessions:0,youth:0};
+    group.sessions+=n;
+    var partner=shortCbo(r.cbo);
+    if(partner)group.cbos.add(partner);
+    if(group.ds!==clean(r.ds))group.ds='';
+    var covered=r.attendanceReported!=null ? count(r.attendanceReported)===n :
+      day && day.attendanceReported!=null ? count(day.attendanceReported)===count(day.sessions) : !missing;
+    group.youth=covered && y!==null && group.youth!==null ? group.youth+y : null;
+    groups.set(k,group);
+  });
+  groups.forEach(function(g,k){
+    var s=schedule.get(k);
+    g.cbo=Array.from(g.cbos).join(' / ');
+    if(g.sessions!==1 || !s || !clean(s.id) || duplicates.has(clean(s.id).toUpperCase()) ||
+       /cancel|postpon/i.test(s.status) || differs(g.ds,clean(s.ds)) || differs(g.cbo,shortCbo(s.cbo)))return;
+    g.session=s;
+    g.ds=g.ds||clean(s.ds);
+    g.cbo=g.cbo||shortCbo(s.cbo);
+  });
+  return Array.from(groups.values()).sort(function(a,b){
+    return b.date.localeCompare(a.date)||a.district.localeCompare(b.district);
+  });
+}
+function recentRow(g){
+  var s=g.session, combined=g.sessions>1;
+  var heading=[g.district||'District not reported',g.ds && g.ds+' DS'].filter(Boolean).join(' · ');
+  var place=combined?num(g.sessions)+' sessions combined':(s && s.venue || 'Venue unconfirmed');
+  var info=[g.cbo,s && s.id].filter(Boolean).join(' · ');
+  var tag=s?'button':'div';
+  var attrs=s?' type="button" data-detail="'+safe(s.id)+'" aria-haspopup="dialog"':'';
+  return '<'+tag+' class="recent-row"'+attrs+'>'+
+    '<time datetime="'+safe(g.date)+'">'+safe(formatDate(g.date))+'</time>'+
+    '<span class="recent-place"><strong>'+safe(heading)+'</strong><span>'+
+      (combined?'':ProgrammeUI.icon('locations'))+safe(place)+'</span></span>'+
+    '<span class="recent-partner">'+safe(info||'CBO not reported')+'</span>'+
+    '<span class="recent-count"><b>'+ (g.youth===null?'—':num(g.youth))+'</b>'+
+      (g.youth===null?'Not reported':g.youth===1?'participant':'participants')+'</span>'+
+    (s?ProgrammeUI.icon('next'):'')+'</'+tag+'>';
+}
+function renderRecentSessions(){
+  reportedSessions.clear();
+  var list=$('recent-list'), more=$('recent-more'), note=$('recent-note');
+  list.innerHTML='';
+  more.hidden=true;
+  note.textContent='No verified training reports are available yet.';
+  var reports=recentReports(data,mapToday());
+  if(!reports.length)return;
+  reports.forEach(function(g){if(g.session)reportedSessions.set(g.session,g)});
+  var visible=reports.slice(0,10);
+  note.textContent='Attendance is grouped by training date and district. Venues are shown for unique schedule matches.';
+  more.hidden=visible.length<=4;
+  function display(expanded){
+    more.setAttribute('aria-expanded',String(expanded));
+    more.querySelector('span').textContent=expanded?'Show less':'Show more';
+    list.innerHTML=visible.slice(0,expanded?10:4).map(recentRow).join('');
+  }
+  more.onclick=function(){display(more.getAttribute('aria-expanded')!=='true')};
+  display(!more.hidden && more.getAttribute('aria-expanded')==='true');
+}
 var sessionPage=1;
 function renderTable(which){
   var rows=filtered(which), size=Number($('session-limit').value);
@@ -2020,7 +2122,7 @@ function renderTable(which){
 function showSessionPage(page){
   sessionPage=page;
   renderTable('sessions');
-  $('sec-sessions').scrollIntoView({block:'start'});
+  $('session-directory').scrollIntoView({block:'start'});
 }
 $('session-next').onclick=function(){showSessionPage(sessionPage+1)};
 $('session-prev').onclick=function(){showSessionPage(sessionPage-1)};
@@ -2276,7 +2378,11 @@ function mapExportCsv(){
  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob), a=document.createElement('a');
  a.href=url;a.download='First_Aid_Filtered_Training_Locations.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
-function openDetail(id){var s=data.sessions.find(function(x){return x.id===id});if(!s)return;$('modalTitle').textContent=s.id+' · '+s.district;var items=[['Date',formatDate(s.date)],['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC'],['District',s.district||'—'],['DS Division',s.ds||'—'],['Venue',s.venue||'—'],['CBO',s.cbo||'Not reported'],['Expected participants',s.expected==null?'Not reported':num(s.expected)],['Session status',mapStage(s).label]];$('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');$('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
+function openDetail(id){var s=data.sessions.find(function(x){return x.id===id});if(!s)return;$('modalTitle').textContent=s.id+' · '+s.district;
+  var report=reportedSessions.get(s);
+  var items=[['Date',formatDate(s.date)],['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC'],['District',s.district||'—'],['DS Division',s.ds||'—'],['Venue',s.venue||'—'],['CBO',(report && report.cbo)||s.cbo||'Not reported'],['Expected participants',s.expected==null?'Not reported':num(s.expected)],['Session status',mapStage(s).label]];
+  if(report)items.splice(6,0,['Reported participants',report.youth===null?'Not reported':num(report.youth)]);
+  $('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');$('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
 function exportCsv(which){var rows=filtered(which);var h=['Session ID','Date','Start Time','End Time','District','DS Division','Venue','CBO','Expected Participants','Training Status'];var vals=rows.map(function(s){return [s.id,s.date,s.start,s.end,s.district,s.ds,s.venue,s.cbo,s.expected==null?'':s.expected,mapStage(s).label]});var csv=[h].concat(vals).map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='First_Aid_Training_Sessions.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function openMobileNav(){
   $('sidebar').classList.add('open');

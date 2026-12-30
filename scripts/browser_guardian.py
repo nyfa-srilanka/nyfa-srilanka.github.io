@@ -59,6 +59,24 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
             selector=('.mobile-tab' if mobile else '.navbtn')+'[data-section="'+tab+'"]'
             page.locator(selector).first.click(timeout=15000)
             page.wait_for_function("id=>document.getElementById('sec-'+id)?.classList.contains('active')",arg=tab,timeout=10000)
+            if tab=='sessions':
+                page.locator('#recent-title').wait_for(state='visible',timeout=5000)
+                def recent_dates():
+                    return page.locator('#recent-list time').evaluate_all('nodes => nodes.map(n => n.dateTime)')
+                dates=recent_dates()
+                if len(dates)>4 or dates!=sorted(dates,reverse=True):
+                    raise AssertionError('Recent training reports must open newest first with at most four rows')
+                if page.locator('#recent-more').is_visible():
+                    page.locator('#recent-more').click(timeout=5000)
+                    expanded=recent_dates()
+                    if not (4<len(expanded)<=10 and expanded[:4]==dates and expanded==sorted(expanded,reverse=True)):
+                        raise AssertionError('Expanding recent reports changed the order or number of rows')
+                    page.locator('#recent-more').click(timeout=5000)
+                match=page.locator('#recent-list button[data-detail]').first
+                if match.is_visible():
+                    match.click(timeout=5000)
+                    page.locator('#overlay.on #modalBody').get_by_text('Reported participants',exact=True).wait_for(timeout=5000)
+                    page.locator('#modalClose').click(timeout=5000)
             if tab=='sessions' and page.locator('#session-next').is_enabled():
                 page.locator('#session-next').click(timeout=8000)
                 if not page.locator('#session-page').inner_text().startswith('Page 2 '):
