@@ -2103,17 +2103,58 @@ function recentReports(payload,today){
     return b.date.localeCompare(a.date)||a.district.localeCompare(b.district);
   });
 }
+// Use individual, verified records only inside Recently completed. Neither the
+// master schedule nor the shared district/attendance aggregates are modified.
+var recentRegisterDetails=new Map();
+function individualRegisterReports(payload,today){
+  var dash=payload.dashboard||{}, metrics=dash.metrics||{}, rows=dash.registerSessions;
+  var total=(metrics.completedSessions||{}).value;
+  if(dash.available!==true || !Array.isArray(rows) || !rows.length || rows.length!==total ||
+     (payload.reliability && /^(summary|unavailable)$/.test(payload.reliability.mode)))return null;
+  var schedule=new Map(), ids=new Set(), records=[];
+  (payload.sessions||[]).forEach(function(s){
+    if(s.id)schedule.set(s.id,schedule.has(s.id)?null:s);
+  });
+  function clean(t){return typeof t==='string'?t.trim():''}
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    if(!r || typeof r.date!=='string' || typeof r.district!=='string' ||
+       (r.youth!==null && (!Number.isSafeInteger(r.youth)||r.youth<0)))return null;
+    var id=clean(r.id);
+    if(id && ids.has(id))return null;
+    if(id)ids.add(id);
+    var date=r.date;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || date>today ||
+       !isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date)continue;
+    records.push({date:date,id:id,district:clean(r.district),ds:clean(r.ds),
+      venue:clean(r.venue).replace(/\s+-(?=\S)/g,' - '),cbo:shortCbo(clean(r.cbo)),youth:r.youth,sessions:1,fromRegister:true});
+  }
+  if(!records.length)return null;
+  records.forEach(function(r){
+    var s=schedule.get(r.id);
+    if(!s || s.completedInRegister!==true || !dpKey(r.district) || dpKey(r.district)!==dpKey(s.district))return;
+    // Keep the linked division separate from the actual training location.
+    // Show it in the heading only if the register itself names that division.
+    var assigned=clean(s.ds);
+    r.session={id:s.id,date:r.date,district:r.district,ds:r.ds,assignedDs:assigned,
+      venue:r.venue,cbo:r.cbo,completedInRegister:true};
+    if(!r.ds && assigned && r.venue.toLowerCase().includes(assigned.toLowerCase()))r.ds=assigned;
+  });
+  return records.sort(function(a,b){
+    return b.date.localeCompare(a.date)||a.district.localeCompare(b.district)||a.id.localeCompare(b.id);
+  });
+}
 function recentRow(g){
   var s=g.session, combined=g.sessions>1;
   var heading=[g.district||'District not reported',g.ds && g.ds+' DS'].filter(Boolean).join(' · ');
-  var place=combined?num(g.sessions)+' sessions combined':(s && s.venue || 'Venue unconfirmed');
+  var place=combined?num(g.sessions)+' sessions combined':(g.fromRegister?g.venue:(s && s.venue || 'Venue unconfirmed'));
   var info=[g.cbo,s && s.id].filter(Boolean).join(' · ');
   var tag=s?'button':'div';
   var attrs=s?' type="button" data-detail="'+safe(s.id)+'" aria-haspopup="dialog"':'';
   return '<'+tag+' class="recent-row"'+attrs+'>'+
     '<time datetime="'+safe(g.date)+'">'+safe(formatDate(g.date))+'</time>'+
-    '<span class="recent-place"><strong>'+safe(heading)+'</strong><span>'+
-      (combined?'':ProgrammeUI.icon('locations'))+safe(place)+'</span></span>'+
+    '<span class="recent-place"><strong>'+safe(heading)+'</strong>'+
+      (place?'<span>'+(combined?'':ProgrammeUI.icon('locations'))+safe(place)+'</span>':'')+'</span>'+
     '<span class="recent-partner">'+safe(info||'CBO not reported')+'</span>'+
     '<span class="recent-count"><b>'+ (g.youth===null?'—':num(g.youth))+'</b>'+
       (g.youth===null?'Not reported':g.youth===1?'participant':'participants')+'</span>'+
@@ -2121,15 +2162,23 @@ function recentRow(g){
 }
 function renderRecentSessions(){
   reportedSessions.clear();
+  recentRegisterDetails.clear();
   var list=$('recent-list'), more=$('recent-more'), note=$('recent-note');
   list.innerHTML='';
   more.hidden=true;
   note.textContent='No verified training reports are available yet.';
-  var reports=recentReports(data,mapToday());
-  if(!reports.length)return;
+  var today=mapToday(), reports=recentReports(data,today);
   reports.forEach(function(g){if(g.session)reportedSessions.set(g.session,g)});
+  var individual=individualRegisterReports(data,today);
+  if(individual){
+    reports=individual;
+    reports.forEach(function(g){if(g.session)recentRegisterDetails.set(g.session.id,g)});
+  }
+  if(!reports.length)return;
   var visible=reports.slice(0,10);
-  note.textContent='Attendance is grouped by training date and district. Venues are shown for unique schedule matches.';
+  note.textContent=individual?
+    'Training dates, venues and attendance come from completed entries in the Session Register.':
+    'Attendance is grouped by training date and district. Venues are shown for unique schedule matches.';
   more.hidden=visible.length<=4;
   function display(expanded){
     more.setAttribute('aria-expanded',String(expanded));
@@ -2479,11 +2528,23 @@ function mapExportCsv(){
  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob), a=document.createElement('a');
  a.href=url;a.download='First_Aid_Filtered_Training_Locations.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
-function openDetail(id){var s=data.sessions.find(function(x){return x.id===id});if(!s)return;$('modalTitle').textContent=s.id+' · '+s.district;
-  var report=reportedSessions.get(s);
-  var items=[['Date',formatDate(s.date)],['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC'],['District',s.district||'—'],['DS Division',s.ds||'—'],['Venue',s.venue||'—'],['CBO',(report && report.cbo)||s.cbo||'Not reported'],['Expected participants',s.expected==null?'Not reported':num(s.expected)],['Session status',mapStage(s).label]];
-  if(report)items.splice(6,0,['Reported participants',report.youth===null?'Not reported':num(report.youth)]);
-  $('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');$('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
+function openDetail(id,registerReport){
+  var s=registerReport?registerReport.session:data.sessions.find(function(x){return x.id===id});
+  if(!s)return;
+  $('modalTitle').textContent=s.id+' · '+s.district;
+  var report=registerReport||reportedSessions.get(s);
+  var items=[[registerReport?'Training date':'Date',formatDate(s.date)]];
+  if(!registerReport)items.push(['Time',[s.start,s.end].filter(Boolean).join(' – ')||'Time TBC']);
+  items.push(['District',s.district||'—']);
+  if(!registerReport || s.ds)items.push(['DS Division',s.ds||'—']);
+  else if(s.assignedDs)items.push(['Assigned DS division',s.assignedDs]);
+  items.push(['Venue',s.venue||'—'],['CBO',(report && report.cbo)||s.cbo||'Not reported']);
+  if(report)items.push(['Reported participants',report.youth===null?'Not reported':num(report.youth)]);
+  if(!registerReport)items.push(['Expected participants',s.expected==null?'Not reported':num(s.expected)]);
+  items.push(['Session status',mapStage(s).label]);
+  $('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');
+  $('modalMaps').style.display=registerReport&&!s.venue?'none':'';
+  $('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
 function exportCsv(which){var rows=filtered(which);var h=['Session ID','Date','Start Time','End Time','District','DS Division','Venue','CBO','Expected Participants','Training Status'];var vals=rows.map(function(s){return [s.id,s.date,s.start,s.end,s.district,s.ds,s.venue,s.cbo,s.expected==null?'':s.expected,mapStage(s).label]});var csv=[h].concat(vals).map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='First_Aid_Training_Sessions.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function openMobileNav(){
   $('sidebar').classList.add('open');
@@ -2550,7 +2611,7 @@ $('mapStatus').addEventListener('change',renderLocations);
 $('mapSearch').addEventListener('input',webDebounce(renderLocations,220));
 $('mapMappedOnly').addEventListener('change',renderLocations);
 $('mapCSV').addEventListener('click',mapExportCsv);
-$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=d.dataset.district;renderTable('sessions')}var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=goto.dataset.dpSeeSessions;renderTable('sessions');}});
+$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail,t.closest("#recent-list")?recentRegisterDetails.get(t.dataset.detail):null);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=d.dataset.district;renderTable('sessions')}var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=goto.dataset.dpSeeSessions;renderTable('sessions');}});
 
 // NYFA National Training Momentum v2.0
 // Replace the old momentum block with this full block.
