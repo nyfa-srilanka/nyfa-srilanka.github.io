@@ -676,7 +676,7 @@
 </style>
 <!-- End NYFA Micro-Animations -->
 
-<link rel="stylesheet" href="./programme-ui.css?v=2">
+<link rel="stylesheet" href="./programme-ui.css?v=3">
 </head>
 <body>
 <!-- NYFA STARTUP + PARTNERSHIPS v2.1 | Paste ONCE immediately after <body> -->
@@ -1133,11 +1133,14 @@
       <h1 class="h1">District performance</h1>
       <p class="sub">Track progress across Sri Lanka’s 28 reporting areas.</p>
     </div>
-<button type="button" aria-haspopup="dialog" class="ui-btn ui-primary" id="dp-compare"><i data-icon="compare"></i>Compare areas</button>
+    <div class="dp-actions">
+      <button type="button" class="ui-btn" id="dp-sort-jump"><i data-icon="sort"></i>Sort districts</button>
+  <button type="button" aria-haspopup="dialog" class="ui-btn ui-primary" id="dp-compare"><i data-icon="compare"></i>Compare areas</button>
+    </div>
   </div>
   <div class="dp-toolbar">
     <div class="dp-field main-filter"><label for="dpArea">Reporting area</label><select class="select" id="dpArea"><option value="">All reporting areas</option></select></div>
-    <div class="dp-field"><label for="dpSort">Compare districts by</label><select class="select" id="dpSort"><option value="coverage">Target achievement (highest)</option><option value="trained">Youth trained (highest)</option><option value="completed">Completed sessions (highest)</option><option value="scheduled">Scheduled sessions (highest)</option><option value="name">District name (A–Z)</option></select></div>
+
     <div class="dp-field"><label for="dpSearch">Find a district</label><input id="dpSearch" class="input" type="search" placeholder="Search reporting areas…" aria-label="Search reporting areas"></div>
     <button type="button" class="dp-export" id="dpExport"><i data-icon="download"></i> Export CSV</button>
   </div>
@@ -1145,13 +1148,14 @@
     <div class="dp-kpi"><div class="dp-kpi-label">Target youth</div><div class="dp-kpi-value" id="dpKTarget">—</div><div class="dp-kpi-help">Official programme target</div></div>
     <div class="dp-kpi primary"><div class="dp-kpi-label">Youth trained</div><div class="dp-kpi-value" id="dpKTrained">—</div><div class="dp-kpi-help">Recorded attendance</div></div>
     <div class="dp-kpi"><div class="dp-kpi-label">Sessions completed</div><div class="dp-kpi-value" id="dpKCompleted">—</div><div class="dp-kpi-help">Confirmed completion reports</div></div>
+    <div class="dp-kpi dp-attendance"><div class="dp-kpi-label">Average attendance</div><div class="dp-kpi-value" id="dpKAverage">—</div><div class="dp-kpi-help">Youth per completed session</div></div>
     <div class="dp-kpi"><div class="dp-kpi-label">Scheduled sessions</div><div class="dp-kpi-value" id="dpKScheduled">—</div><div class="dp-kpi-help">Dated and not confirmed completed</div></div>
-    <div class="dp-kpi"><div class="dp-kpi-label">Youth target achieved</div><div class="dp-kpi-value" id="dpKCoverage">—</div><div class="dp-kpi-help">Trained ÷ target</div></div>
+    <div class="dp-kpi"><div class="dp-kpi-label">Youth target achieved</div><div class="dp-kpi-value" id="dpKCoverage">—</div><div class="dp-kpi-help" id="dpKRemaining">Youth remaining to target</div></div>
   </div>
   <div class="dp-data-note" id="dpSourceNote" role="status" aria-live="polite">Loading reporting figures and the Master Schedule…</div>
   <div class="dp-compare">
     <div class="panel dp-panel">
-      <div class="panel-h"><div><span class="eyebrow">National comparison</span><h3>Progress by reporting area</h3></div><span class="dp-legend">Ranked by share of target reached</span></div>
+      <div class="panel-h"><div><span class="eyebrow">National comparison</span><h3 id="dpChartHeading">Progress by reporting area</h3></div><span class="dp-legend" id="dpChartLegend">Ranked by share of target reached</span></div>
       <div id="dpChart" aria-label="Comparison of target achievement across reporting areas"><div class="empty">Loading district comparison…</div></div>
     </div>
     <div class="panel dp-panel">
@@ -1160,9 +1164,48 @@
     </div>
   </div>
   <div class="tablepanel">
-    <div class="panel-h" style="padding:20px 20px 0;margin-bottom:0"><div><span class="eyebrow">District-level records</span><h3>Performance comparison</h3></div><span class="hint" id="dpCount">—</span></div>
-    <div class="mobile-table-tip" role="note">Swipe left or right to explore all columns <span aria-hidden="true"><i data-icon="compare"></i></span></div><div class="tablewrap"><table class="dp-district-table"><thead><tr><th>Rank</th><th>Reporting area</th><th>Target youth</th><th>Youth trained</th><th>Completed</th><th>Scheduled</th><th>Target achieved</th></tr></thead><tbody id="dpRows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
-    <div class="tablefoot"><span id="dpTableNote">Click an area to view its sessions.</span><span>Reporting areas ≠ unique GN coverage</span></div>
+    <div class="dp-table-head" id="dpTableHead">
+      <div class="dp-table-title">
+        <h3>Performance comparison</h3>
+        <span id="dpCount" role="status">—</span>
+        <button type="button" id="dpShowAll" hidden>Show all areas</button>
+      </div>
+      <div class="dp-sort-controls">
+        <div class="dp-field">
+          <label for="dpSort">Sort by</label>
+          <select class="select" id="dpSort">
+            <option value="coverage">Target achievement</option>
+            <option value="average">Average attendance</option>
+            <option value="trained">Youth trained</option>
+            <option value="completed">Completed sessions</option>
+            <option value="scheduled">Scheduled sessions</option>
+            <option value="target">Target youth</option>
+            <option value="remaining">Youth remaining</option>
+            <option value="lastTraining">Last training date</option>
+            <option value="name">Reporting area</option>
+          </select>
+        </div>
+        <div class="dp-field">
+          <label for="dpOrder">Order</label>
+          <select class="select" id="dpOrder">
+            <option value="desc">Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="mobile-table-tip" role="note">Swipe left or right to explore all columns <span aria-hidden="true"><i data-icon="compare"></i></span></div><div class="tablewrap"><table class="dp-district-table"><thead><tr><th scope="col">Target<br>rank</th>
+        <th scope="col"><button type="button" data-sort-by="name" aria-label="Sort by reporting area"><span>Reporting area</span><i data-icon="sort"></i></button></th>
+        <th scope="col" class="dp-avg"><button type="button" data-sort-by="average" aria-label="Sort by average attendance"><span>Average<br>attendance</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="trained" aria-label="Sort by youth trained"><span>Youth<br>trained</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="completed" aria-label="Sort by completed sessions"><span>Completed</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="scheduled" aria-label="Sort by scheduled sessions"><span>Scheduled</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="target" aria-label="Sort by target youth"><span>Target<br>youth</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="remaining" aria-label="Sort by youth remaining"><span>Youth<br>remaining</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="coverage" aria-label="Sort by target achievement"><span>Target<br>achieved</span><i data-icon="sort"></i></button></th>
+        <th scope="col"><button type="button" data-sort-by="lastTraining" aria-label="Sort by last training date"><span>Last training</span><i data-icon="sort"></i></button></th>
+      </tr></thead><tbody id="dpRows"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
+    <div class="tablefoot"><span id="dpTableNote">Click an area to view its sessions.</span><span>Average attendance = youth trained ÷ completed sessions. A dash means the figure is unavailable.</span></div>
   </div>
   <div class="dp-activity" id="dpDrilldown">
     <div class="dp-hint">Select a reporting area to view session dates, venues and implementation status.</div>
@@ -1213,7 +1256,7 @@
   <form method="dialog"><button type="submit" aria-label="Close" class="ui-btn" autofocus><i data-icon="close"></i></button></form></div>
   <div id="area-content"></div>
 </dialog>
-<script src="./programme-ui.js?v=1"></script>
+<script src="./programme-ui.js?v=2"></script>
 <script src="./bridge.js?v=4"></script>
   <!-- NYFA PHOTO GALLERY ADD-ON
      Paste this ENTIRE block into your existing Index.html, immediately
@@ -2142,13 +2185,49 @@ function dpLabel(value){return typeof value==='number'&&isFinite(value)?num(valu
 function dpPct(target,trained){return typeof target==='number'&&target>0&&typeof trained==='number'?100*trained/target:null;}
 function dpPctText(p){return p===null||!isFinite(p)?'—':p.toFixed(1)+'%';}
 function dpActive(s){var st=status(s).name;return !!s.date && st!=='Cancelled'&&st!=='Postponed'&&st!=='Completed';}
-function dpBuildAreas(){
-  var records=(data.dashboard&&data.dashboard.districts)||[];
+// Use official totals for both district and national averages. Only verified
+// training dates can populate "Last training", even when the schedule differs.
+function dpParticipation(record,reports,attendanceMissing){
+  var r=record||{}, trained=dpValue(r.youthTrained), completed=dpValue(r.completedSessions);
+  var target=dpValue(r.targetYouth)||null;
+  var incomplete=Number(r.missingAttendance)>0 || reports.some(function(g){return g.youth===null});
+  // If a report is missing attendance somewhere, only show an average for
+  // areas whose complete reports account for both of their published totals.
+  if(attendanceMissing){
+    var sessions=reports.reduce(function(n,g){return n+g.sessions},0);
+    var youth=reports.reduce(function(n,g){return n+g.youth},0);
+    incomplete=incomplete || sessions!==completed || youth!==trained;
+  }
+  var latest=reports.length && completed!==0 ? reports[0].date : null;
+  return {
+    target:target,trained:trained,completed:completed,coverage:dpPct(target,trained),
+    average:!incomplete && completed>0 && trained!==null?trained/completed:null,
+    remaining:target!==null && trained!==null?Math.max(0,target-trained):null,
+    lastTraining:latest,lastLabel:latest?formatDate(latest):'—'
+  };
+}
+// Keep filtering and sorting local to one snapshot and programme day.
+var dpCache;
+function dpDataset(){
+  var today=mapToday();
+  if(dpCache && dpCache.source===data && dpCache.day===today)return dpCache.stats;
+  var dash=data.dashboard||{}, metrics=dash.metrics||{};
+  var missing=Number((dash.momentum||{}).missingAttendance)>0 || Number((dash.quality||{}).missingAttendance)>0;
+  var reports=recentReports(data,today), byDistrict=new Map();
+  reports.forEach(function(g){
+    var key=dpKey(g.district);
+    if(!byDistrict.has(key))byDistrict.set(key,[]);
+    byDistrict.get(key).push(g);
+  });
+  var national=dpParticipation(metrics,reports,missing);
+  if(missing)national.average=null;
+  national.scheduled=dpValue(metrics.scheduledSessions);
+  var records=dash.districts||[];
   var reporting={};
   records.forEach(function(r){var k=dpKey(r.name);if(k&&!reporting[k])reporting[k]=r;});
   var schedule={};
   var seen={};
-  var now=mapToday();
+  var now=today;
   data.sessions.forEach(function(s){
     var key=dpKey(s.district),id=String(s.id||'').trim();
     if(!key||!id||seen[key+'|'+id])return;
@@ -2162,42 +2241,38 @@ function dpBuildAreas(){
       if(s.date>=now)q.upcoming++;else q.overdue++;
     }
   });
-  return AREA_NAMES.map(function(name){
+  var areas=AREA_NAMES.map(function(name){
     var key=dpKey(name),r=reporting[key]||null;
     var q=schedule[key]||{scheduled:0,upcoming:0,overdue:0,undated:0,total:0,sessions:[]};
-    var target=r?dpValue(r.targetYouth):null;
-    if(target===0)target=null;
-    var trained=r?dpValue(r.youthTrained):null;
-    var completed=r?dpValue(r.completedSessions):null;
-    return {name:name,key:key,type:['CMC','Kalmunai','NIHS'].indexOf(name)<0?'District':'Additional area',
-      target:target,trained:trained,completed:completed,coverage:dpPct(target,trained),
+    var results=dpParticipation(r,byDistrict.get(key)||[],missing);
+    return Object.assign(results,{name:name,key:key,type:['CMC','Kalmunai','NIHS'].indexOf(name)<0?'District':'Additional area',
       scheduled:q.scheduled,upcoming:q.upcoming,overdue:q.overdue,undated:q.undated,
-      sessionTotal:q.total,sessions:q.sessions,reported:!!r};
+      sessionTotal:q.total,sessions:q.sessions,reported:!!r});
 }).map(function(area,index,list){
   area.rank=area.reported && area.coverage!==null && (area.trained>0||area.completed>0)
     ? 1+list.filter(function(other){return other.coverage!==null && other.coverage>area.coverage}).length : null;
   return area;
 });
+  dpCache={source:data,day:today,stats:{areas:areas,national:national}};
+  return dpCache.stats;
 }
-function dpSorted(rows){
-  var mode=$('dpSort').value;
-  var arr=rows.slice();
-  if(mode==='name')return arr.sort(function(a,b){return a.name.localeCompare(b.name);});
-  var field={coverage:'coverage',trained:'trained',completed:'completed',scheduled:'scheduled'}[mode]||'coverage';
-  arr.sort(function(a,b){
+function dpSorted(rows,field,order){
+  var sign=order==='asc'?1:-1;
+  return rows.slice().sort(function(a,b){
     var av=a[field],bv=b[field];
-    if(av===null&&bv===null)return a.name.localeCompare(b.name);
-    if(av===null)return 1;
-    if(bv===null)return -1;
-    return bv-av||a.name.localeCompare(b.name);
+    // Keep unreported values last in both directions. Zero is a valid result.
+    if(av==null && bv==null)return a.name.localeCompare(b.name);
+    if(av==null)return 1;
+    if(bv==null)return -1;
+    var diff=typeof av==='string'?av.localeCompare(bv):av-bv;
+    return sign*diff || a.name.localeCompare(b.name);
   });
-  return arr;
 }
 function dpVisible(areas){
   var q=$('dpSearch').value.trim().toLowerCase();
   return dpSorted(areas.filter(function(a){
     return (!dpSelected||a.name===dpSelected)&&(!q||a.name.toLowerCase().indexOf(q)>=0);
-  }));
+  }),$('dpSort').value,$('dpOrder').value);
 }
 function dpLoadOptions(){
   var selector=$('dpArea');
@@ -2208,16 +2283,13 @@ function dpRender(){
  if(data.reliability&&['summary','unavailable'].indexOf(data.reliability.mode)>=0){$('dpSourceNote').textContent='District data unavailable in historical KPI-only backup.';return;}
 
   dpLoadOptions();
-  var all=dpBuildAreas(),d=data.dashboard||{},metrics=d.metrics||{};
+  var stats=dpDataset(), all=stats.areas, d=data.dashboard||{};
   if(dpSelected&&!all.some(function(a){return a.name===dpSelected;}))dpSelected='';
   $('dpArea').value=dpSelected;
   var selected=all.find(function(a){return a.name===dpSelected;})||null;
-  var totalTarget=dpValue(metrics.targetYouth), totalTrained=dpValue(metrics.youthTrained);
-  var nationalCoverage=dpPct(totalTarget,totalTrained);
-  var k=selected?{target:selected.target,trained:selected.trained,completed:selected.completed,
-    scheduled:selected.scheduled,coverage:selected.coverage}:
-    {target:totalTarget,trained:totalTrained,completed:dpValue(metrics.completedSessions),
-    scheduled:dpValue(metrics.scheduledSessions),coverage:nationalCoverage};
+  var k=selected||stats.national;
+  $('dpKAverage').textContent=ProgrammeUI.attendance(k.average);
+  $('dpKRemaining').textContent=k.remaining===null?'Youth remaining unavailable':k.remaining===0?'Target reached':num(k.remaining)+' still to train';
   $('dpKTarget').textContent=dpLabel(k.target);
   $('dpKTrained').textContent=dpLabel(k.trained);
   $('dpKCompleted').textContent=dpLabel(k.completed);
@@ -2229,24 +2301,53 @@ function dpRender(){
     (!d.available?' Reporting data unavailable: only session schedule counts can be shown.':'');
   var rows=dpVisible(all);
   $('dpCount').textContent=rows.length+' of '+all.length+' areas';
+  $('dpShowAll').hidden=rows.length===all.length;
+  document.querySelectorAll('#sec-districts [data-sort-by]').forEach(function(btn){
+    var active=btn.dataset.sortBy===$('dpSort').value;
+    var order=$('dpOrder').value;
+    if(active)btn.parentElement.setAttribute('aria-sort',order==='asc'?'ascending':'descending');
+    else btn.parentElement.removeAttribute('aria-sort');
+    var icon=btn.querySelector('svg, i');
+    if(icon)icon.outerHTML=ProgrammeUI.icon(active?order:'sort');
+  });
   $('dpRows').innerHTML=rows.length?rows.map(function(a){
     var p=a.coverage,bar=p===null?'':Math.min(100,Math.max(0,p));
     return '<tr'+(selected&&selected.name===a.name?' class="is-selected"':'')+'><td>'+ProgrammeUI.rank(a)+'</td><td><button type="button" class="dp-district-name" data-dp-select="'+safe(a.name)+'">'+safe(a.name)+'</button><span class="dp-district-type">'+safe(a.type)+'</span></td>'+
-      '<td>'+dpLabel(a.target)+'</td><td><b>'+dpLabel(a.trained)+'</b></td><td>'+dpLabel(a.completed)+'</td><td>'+num(a.scheduled)+'</td>'+
-      '<td><div class="dp-progress-in-table">'+(p===null?'<span>—</span>':'<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+bar+'%"></div></div><b>'+dpPctText(p)+'</b>')+'</div></td></tr>';
-  }).join(''):'<tr><td colspan="7" class="empty">No reporting areas match the current filters.</td></tr>';
-  $('dpTableNote').textContent=selected?'Selected: '+selected.name+' · Click a different area to compare.':'Click a district name to view detailed training activity.';
+    '<td class="dp-avg">'+ProgrammeUI.attendance(a.average)+'</td><td><b>'+dpLabel(a.trained)+'</b></td><td>'+dpLabel(a.completed)+'</td>'+
+    '<td>'+num(a.scheduled)+'</td><td>'+dpLabel(a.target)+'</td><td>'+dpLabel(a.remaining)+'</td>'+
+      '<td><div class="dp-progress-in-table">'+(p===null?'<span>—</span>':'<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+bar+'%"></div></div><b>'+dpPctText(p)+'</b>')+'</div></td><td>'+safe(a.lastLabel)+'</td></tr>';
+  }).join(''):'<tr><td colspan="10" class="empty">No reporting areas match the current filters.</td></tr>';
+  $('dpTableNote').textContent='Rank is based on the share of the youth target reached.';
   dpRenderChart(all);
   dpRenderInsights(all,selected);
   dpRenderDrilldown(selected);
+  if(dpCache.lastSelection!==dpSelected){
+    dpCache.lastSelection=dpSelected;
+    $('sec-districts').dispatchEvent(new CustomEvent('nyfa:districts',{detail:{areas:all,national:stats.national,selected:dpSelected}}));
+  }
 }
 function dpRenderChart(areas){
-  var valid=areas.filter(function(a){return a.rank!==null;}).sort(function(a,b){return b.coverage-a.coverage||a.name.localeCompare(b.name);}).slice(0,9);
-  $('dpChart').innerHTML=valid.length?valid.map(function(a){
-    return '<div class="dp-chart-row"><button type="button" class="dp-chart-name" data-dp-select="'+safe(a.name)+'" title="'+safe(a.name)+'">'+ProgrammeUI.rank(a)+safe(a.name)+'</button>'+
-      '<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+Math.max(0,Math.min(100,a.coverage))+'%"></div></div>'+
-      '<span class="dp-chart-value">'+dpPctText(a.coverage)+'</span></div>';
-  }).join(''):'<div class="dp-hint">Rankings appear once a district has both a target and reported training.</div>';
+  var labels={average:'Average attendance',remaining:'Youth remaining to target',
+    trained:'Youth trained',target:'Youth target',scheduled:'Scheduled sessions',completed:'Completed sessions'};
+  var mode=$('dpSort').value;
+  var field=Object.prototype.hasOwnProperty.call(labels,mode)?mode:'coverage';
+  var byTarget=field==='coverage', title=byTarget?'Progress by reporting area':labels[field];
+  var order=mode===field?$('dpOrder').value:'desc';
+  var available=areas.filter(function(a){
+    return byTarget?a.rank!==null:a[field]!==null;
+  });
+  var values=dpSorted(available,field,order).slice(0,9);
+  var max=byTarget?100:Math.max(1,...available.map(function(a){return a[field]}));
+  $('dpChartHeading').textContent=title;
+  $('dpChartLegend').textContent=(byTarget?'Share of target reached · ':field==='average'?'Youth per session · ':'')+(order==='asc'?'Lowest first':'Highest first');
+  $('dpChart').setAttribute('aria-label',title+' across reporting areas');
+  $('dpChart').innerHTML=values.length?values.map(function(a){
+    var v=a[field], label=byTarget?dpPctText(v):field==='average'?ProgrammeUI.attendance(v):num(v);
+    return '<div class="dp-chart-row"><button type="button" class="dp-chart-name" data-dp-select="'+safe(a.name)+'" title="'+safe(a.name)+'">'+
+      (byTarget?ProgrammeUI.rank(a):'')+safe(a.name)+'</button>'+
+      '<div class="dp-chart-track"><div class="dp-chart-fill" style="width:'+Math.min(100,v*100/max)+'%"></div></div>'+
+      '<span class="dp-chart-value">'+label+'</span></div>';
+  }).join(''):'<div class="dp-hint">No reporting areas have figures for this measure yet.</div>';
 }
 function dpRenderInsights(areas,selected){
   var scope=selected?[selected]:areas;
@@ -2259,7 +2360,7 @@ function dpRenderInsights(areas,selected){
     ['districts',(hasReporting?reporting:'—')+' area'+(reporting===1?'':'s')+' with reported training','Confirmed youth attendance or completed sessions'],
     ['target',(hasReporting?targetKnown:'—')+' / '+scope.length+' area target'+(scope.length===1?'':'s')+' available','No targets are estimated or distributed automatically'],
     ['calendar',num(dated)+' upcoming scheduled session'+(dated===1?'':'s'),'Active sessions with a future or today date'],
-    ['clock',num(overdue)+' past-dated unconfirmed session'+(overdue===1?'':'s'),'Require checking; not automatically counted as completed']
+    ['clock',num(overdue)+' past-dated unconfirmed session'+(overdue===1?'':'s'),'Awaiting confirmation from training reports']
   ];
   $('dpInsights').innerHTML=items.map(function(x){return '<div class="dp-insight"><div class="dp-insight-symbol">'+ProgrammeUI.icon(x[0])+'</div><div class="dp-insight-text"><b>'+safe(x[1])+'</b><span>'+safe(x[2])+'</span></div></div>';}).join('');
 }
@@ -2276,9 +2377,9 @@ function dpRenderDrilldown(selected){
     '<div class="dp-session-list">'+(recent.length?recent.map(function(s){var st=status(s);return '<div class="dp-session-entry"><div><b>'+safe(s.id)+' · '+safe(s.venue||'Venue to be confirmed')+'</b><small>'+safe(formatDate(s.date))+' · '+safe(s.ds||'DS division not recorded')+' · '+safe(st.name)+'</small></div><button type="button" data-detail="'+safe(s.id)+'">Details '+ProgrammeUI.icon('external')+'</button></div>';}).join(''):'<div class="dp-hint">No sessions found for this reporting area in Master Schedule.</div>')+'</div>';
 }
 function dpExportCsv(){
-  var rows=dpVisible(dpBuildAreas());
-  var header=['National Rank','Reporting Area','Type','Target Youth','Youth Trained','Sessions Completed','Scheduled Sessions','Youth Target Achieved (%)','Upcoming Sessions','Overdue Unconfirmed Sessions','Undated Sessions'];
-  var output=[header].concat(rows.map(function(a){return [a.rank,a.name,a.type,a.target,a.trained,a.completed,a.scheduled,a.coverage===null?'':a.coverage.toFixed(1),a.upcoming,a.overdue,a.undated];}));
+  var rows=dpVisible(dpDataset().areas);
+  var header=['National Rank','Reporting Area','Type','Target Youth','Youth Trained','Sessions Completed','Scheduled Sessions','Youth Target Achieved (%)','Upcoming Sessions','Overdue Unconfirmed Sessions','Undated Sessions','Average Attendance','Youth Remaining','Last Training Date'];
+  var output=[header].concat(rows.map(function(a){return [a.rank,a.name,a.type,a.target,a.trained,a.completed,a.scheduled,a.coverage===null?'':a.coverage.toFixed(1),a.upcoming,a.overdue,a.undated,a.average===null?'':a.average.toFixed(1),a.remaining,a.lastTraining];}));
   var csv=output.map(function(r){return r.map(function(v){var t=String(v==null?'':v);if(/^[=+@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
   var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='First_Aid_District_Performance.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);
@@ -2418,9 +2519,31 @@ function setSection(name){current=name;document.querySelectorAll('.section').for
 })();
 
 document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){sessionPage=1;renderTable('sessions')};el.addEventListener(el.tagName==='SELECT'?'change':'input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
+$('dpOrder').addEventListener('change',dpRender);
+$('dp-sort-jump').addEventListener('click',function(){
+  $('dpTableHead').scrollIntoView({block:'start'});
+  $('dpSort').focus({preventScroll:true});
+});
+$('dpShowAll').addEventListener('click',function(){
+  $('dpSearch').value='';
+  $('dpArea').value='';
+  $('dpArea').dispatchEvent(new Event('change',{bubbles:true}));
+  $('dpTableHead').scrollIntoView({block:'start'});
+  $('dpSort').focus({preventScroll:true});
+});
+document.querySelectorAll('#sec-districts [data-sort-by]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var field=btn.dataset.sortBy;
+    var same=field===$('dpSort').value;
+    $('dpOrder').value=same?($('dpOrder').value==='desc'?'asc':'desc'):(field==='name'?'asc':'desc');
+    $('dpSort').value=field;
+    dpRender();
+  });
+});
 ProgrammeUI.bind(function(){
   var full=!!data.dashboard && !['summary','unavailable'].includes((data.reliability||{}).mode);
-  return {areas:full?dpBuildAreas():[],selected:dpSelected,partners:full?cboSummary(data):null,
+  var stats=full?dpDataset():{areas:[],national:{}};
+  return {areas:stats.areas,national:stats.national,selected:dpSelected,partners:full?cboSummary(data):null,
     momentum:full?data.dashboard.momentum:null};
 });
 $('mapStatus').addEventListener('change',renderLocations);
@@ -3395,7 +3518,7 @@ load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInte
 <script src="./home-map-expand.js?v=2" defer></script>
 <script src="./nyfa-district-gallery.js?v=4" defer></script>
 <script src="./nyfa-home-photo-banner.js?v=5" defer></script>
-<script src="./nyfa-district-explorer.js?v=2" defer></script>
+<script src="./nyfa-district-explorer.js?v=3" defer></script>
 <!-- NYFA Modern Filter Chips | Presentation only | v1.0 -->
 <style id="nyfa-filter-chip-styles">
   .nyfa-filter-strip {

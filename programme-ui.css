@@ -299,3 +299,64 @@ button.recent-row:focus-visible,#recent-more:focus-visible{outline:2px solid #08
   .recent-row>.ui-icon{grid-column:3;grid-row:1/4}
   #recent-note{padding:10px 13px;font-size:12px}
 }
+
+/* Keep participation visible beside each reporting area. */
+@media(min-width:1251px){
+  #sec-districts .dp-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+#sec-districts .dp-kpi-label{font-size:13px;color:#3d5d63;min-height:36px}
+#sec-districts .dp-kpi-help{font-size:12px;color:#526e72}
+#sec-districts .dp-attendance{background:#e8f7f3;border-color:#c6e8de}
+#sec-districts .dp-attendance .dp-kpi-value,#sec-districts #dpRows .dp-avg{color:#067267}
+#sec-districts .dp-district-table .dp-avg{font-weight:800;background:#f0f9f6}
+#sec-districts .dp-district-table th.dp-avg{background:#dff3ee;color:#095e57}
+#sec-districts #dpRows td{font-size:13px;font-variant-numeric:tabular-nums}
+#sec-districts #dpRows .dp-avg{font-size:15px}
+#sec-districts #dpRows tr:hover td,#sec-districts #dpRows tr.is-selected td{background:#e7f5ef}
+#sec-districts .tablefoot{gap:10px;flex-wrap:wrap;color:#526e72}
+#sec-districts .dp-district-type{color:#5d747a}
+#sec-districts .dp-chart-value{font-size:13px}
+@media(max-width:1150px){
+  #sec-districts .dp-district-table :is(th,td):first-child{position:static;width:auto;box-shadow:none}
+  #sec-districts .dp-district-table :is(th,td):nth-child(2){position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 #dce8e3}
+  #sec-districts .dp-district-table th:nth-child(2){background:#f1f7f4}
+}
+@media(max-width:560px){
+  #sec-districts .dp-kpi-label{font-size:12px}
+  #sec-districts .dp-kpi-help{font-size:11px}
+  #sec-districts #dpRows td,#sec-districts .dp-district-table thead th{padding-inline:8px}
+  #sec-districts .dp-district-name{font-size:12px}
+  #sec-districts #dpChart .dp-chart-row{grid-template-columns:minmax(108px,1.3fr) minmax(24px,1fr) 48px}
+  #sec-districts .dp-legend{max-width:42%}
+}
+/* The same order controls the comparison table and its CSV export. */
+.dp-actions,.dp-sort-controls,.dp-table-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sec-districts .dp-actions .ui-btn{align-self:stretch}
+.dp-table-head{justify-content:space-between;gap:14px;padding:20px;scroll-margin-top:100px}
+.dp-table-title h3{margin:0 0 5px;font:800 19px/1.3 'Manrope',sans-serif;color:#123f42;letter-spacing:-.45px}
+#dpCount,#dpShowAll{font:600 13px/1.4 'DM Sans',sans-serif;color:#516d70}
+#dpShowAll{color:#08796d;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-left:5px}
+.dp-sort-controls .dp-field{flex:0 1 auto;min-width:0}
+.dp-sort-controls .dp-field label{color:#395d5e;font-size:11px;letter-spacing:.07em}
+#dpSort,#dpOrder{background-color:#f6fbfa;border-color:#c6dfd9;color:#164d50;font:700 14px/1.25 'DM Sans',sans-serif}
+#sec-districts .dp-district-table th{white-space:normal;line-height:1.4}
+#sec-districts .dp-district-table thead th{padding:6px}
+#sec-districts .dp-district-table thead th[aria-sort]{background:#d7efe9}
+#sec-districts [data-sort-by]{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;min-height:44px;color:#355b5c;font:700 12px/1.25 'DM Sans',sans-serif;text-transform:none;letter-spacing:normal;cursor:pointer;padding:4px 1px;white-space:nowrap}
+#sec-districts [aria-sort] [data-sort-by],#sec-districts [data-sort-by]:hover{color:#00695d}
+#sec-districts [data-sort-by] svg{width:14px;height:14px;opacity:.57}
+#sec-districts [aria-sort] [data-sort-by] svg{opacity:1;stroke-width:2.5}
+#sec-districts [data-sort-by]:focus-visible{outline:2px solid #08796d;outline-offset:2px}
+@media(max-width:750px){
+  #sec-districts .page-head{flex-wrap:wrap}
+  .dp-table-head{padding:15px 13px;scroll-margin-top:75px}
+  .dp-sort-controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);width:100%;gap:8px}
+  #dpSort,#dpOrder{padding-inline:7px;font-size:13px}
+  .dp-actions{gap:7px}
+  #sec-districts .dp-actions .ui-btn{padding:8px 10px;font-size:13px;gap:4px}
+  #sec-districts .dp-actions .ui-btn svg{width:16px}
+}
+@media(max-width:385px){
+  .dp-sort-controls{grid-template-columns:1fr}
+  #sec-districts .dp-actions .ui-btn{font-size:12px;padding:8px}
+}

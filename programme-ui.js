@@ -17,6 +17,7 @@
     clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
     target:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     play:'M7 4v16l13-8z',pause:'M8 5v14 M16 5v14',present:'M3 4h18v13H3z M12 17v4 M8 21h8 M10 8v5l4-2.5z',
+    sort:'M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4',asc:'M12 20V4M6 10l6-6 6 6',desc:'M12 4v16m-6-6 6 6 6-6',
     trend:'M3 18l7-8 4 4 7-9 M14 5h7v7'
   };
   function icon(key){
@@ -33,6 +34,7 @@
   }
   const number=n=>Number.isFinite(n)?n.toLocaleString('en-LK',{maximumFractionDigits:1}):'—';
   const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—';
+  const attendance=n=>Number.isFinite(n)?n.toFixed(1):'—';
   const rank=a=>a.rank?`<span class="ui-rank" aria-label="Rank ${a.rank}">${a.rank}</span>`:'—';
   const bar=(n,max=100)=>`<span class="ui-track" aria-hidden="true"><span style="width:${Math.min(100,Math.max(0,n*100/(max||1)))}%"></span></span>`;
   const dialog=get('area-dialog'), content=get('area-content');
@@ -82,14 +84,15 @@
     openDialog('District performance','Compare reporting areas',
       `<div class="ui-pair">${picker(left,1)}${picker(right,2)}</div>
       <div id="compare-body" aria-live="polite"></div>
-      <p>National rank uses the percentage of the youth target reached. Areas need a target and reported training to qualify. Ties share a rank. A dash indicates an unavailable figure.</p>`);
+      <p>Average attendance is youth trained per completed session. National rank uses the percentage of the youth target reached. Areas need a target and reported training to qualify. Ties share a rank. A dash indicates an unavailable figure.</p>`);
     const fields=[
       ['National rank',rank],['Target reached',a=>pct(a.coverage)+(a.coverage==null?'':bar(a.coverage))],
       ['Target youth',a=>number(a.target)],['Youth trained',a=>number(a.trained)],
-      ['Youth remaining',a=>a.target&&a.trained!=null?number(Math.max(0,a.target-a.trained)):'—'],
-      ['Completed sessions',a=>number(a.completed)],['Upcoming sessions',a=>number(a.upcoming)],
-      ['Past · unconfirmed',a=>number(a.overdue)],['Date TBC',a=>number(a.undated)],
-      ['Average attendance',a=>a.completed&&a.trained!=null?(a.trained/a.completed).toFixed(1):'—']
+      ['Youth remaining',a=>number(a.remaining)],
+      ['Average attendance',a=>attendance(a.average)],
+      ['Completed sessions',a=>number(a.completed)],['Last training',a=>a.lastLabel],
+      ['Upcoming sessions',a=>number(a.upcoming)],
+      ['Past · unconfirmed',a=>number(a.overdue)],['Date TBC',a=>number(a.undated)]
     ];
     const selectors=[get('compare-1'),get('compare-2')];
     function draw(){
@@ -148,5 +151,5 @@
     icons();
   }
   document.addEventListener('DOMContentLoaded',icons);
-  window.ProgrammeUI={icon,rank,bind,snapshot:()=>snapshot(),number,bar,pct};
+  window.ProgrammeUI={icon,rank,bind,snapshot:()=>snapshot(),number,attendance,bar,pct};
 })();

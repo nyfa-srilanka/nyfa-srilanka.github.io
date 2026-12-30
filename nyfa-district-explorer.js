@@ -1,8 +1,7 @@
 /*
  * NYFA — District Explorer enhancement for the existing District Performance tab.
- * v1.0 (2026-11-23)
- * - Read-only: never changes Google Sheets, Session Register, or published statistics.
- * - Reuses getDashboardData(), existing reporting-area controls and approved Gallery API.
+ * - Uses the same district and national figures as the comparison table.
+ * - Reads only published reporting data and approved gallery images.
  * - Maps 25 physical districts; CMC, Kalmunai, NIHS remain distinct reporting areas.
  * - Geographic boundaries: MalakaGu/Sri-lanka-maps District_geo.json (OCHA-style ADM2 data).
  */
@@ -19,15 +18,15 @@
   ];
   var state = {
     root: null, section: null, map: null, layer: null, boundaries: null,
-    data: null, selected: '', mode: 'scheduled', lastFetched: 0,
-    photos: [], photosLoaded: false, initialized: false, busy: false
+    areas: new Map(), national: {}, selected: '', mode: 'scheduled',
+    photos: [], photosLoaded: false
   };
   function $(id) { return document.getElementById(id); }
   function norm(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function nfmt(value) { return typeof value === 'number' && isFinite(value) ? value.toLocaleString('en-LK') : '—'; }
-  function amount(field) { return field && typeof field.value === 'number' && isFinite(field.value) && field.value >= 0 ? field.value : null; }
+
   function isOpen() { return state.section && state.section.classList.contains('active'); }
-  function label(text) { return String(text || '').trim(); }
+
   function text(id, value) { var node = $(id); if (node) node.textContent = value; }
   function getDistrictName(feature) {
     var p = feature && feature.properties || {};
@@ -36,30 +35,7 @@
     return AREAS.find(function (a) { return SPECIAL.indexOf(a) < 0 && norm(a) === norm(name); }) || '';
   }
   function areaFor(name) {
-    var payload = state.data || {}, districts = (payload.dashboard && payload.dashboard.districts) || [];
-    var wanted = norm(name);
-    var record = districts.find(function (d) { return norm(d.name) === wanted; });
-    var seen = {}, sessions = [];
-    (payload.sessions || []).forEach(function (s) {
-      var id = String(s.id || '').trim(), key = norm(s.district);
-      if (key !== wanted || !id || seen[id]) return;
-      seen[id] = true;
-      sessions.push(s);
-    });
-    var target = record ? amount(record.targetYouth) : null;
-    if (target === 0) target = null;
-    var trained = record ? amount(record.youthTrained) : null;
-    var completed = record ? amount(record.completedSessions) : null;
-    var scheduled = sessions.filter(function (s) {
-      var v = String(s.status || '').toLowerCase();
-      return !!s.date && !s.completedInRegister && v.indexOf('complet') === -1 &&
-        v.indexOf('cancel') === -1 && v.indexOf('postpon') === -1;
-    }).length;
-    return {
-      name: name, target: target, trained: trained, completed: completed,
-      scheduled: scheduled, coverage: target && trained !== null ? trained * 100 / target : null,
-      sessions: sessions, reported: !!record
-    };
+    return state.areas.get(name) || {name:name,sessions:[]};
   }
 
   function css() {
@@ -75,7 +51,7 @@
       }
 
       #sec-districts .dp-district-table th {
-        padding: 15px 18px;
+        padding: 13px 10px;
         text-align: center;
         background: #f1f7f4;
         border-bottom: 1px solid #dce8e1;
@@ -83,7 +59,7 @@
       }
 
       #sec-districts .dp-district-table td {
-        padding: 13px 18px;
+        padding: 13px 10px;
         text-align: center;
         border-bottom: 1px solid #edf1ef;
       }
@@ -143,10 +119,15 @@
       #nyfa-dex .dex-profile-kicker {text-transform:uppercase;color:#0a9188;font:800 10px Manrope,sans-serif;letter-spacing:1.3px}
       #nyfa-dex .dex-profile h3 {font:800 clamp(19px,2vw,25px)/1.2 Manrope,sans-serif;letter-spacing:-.5px;margin:5px 0 0;min-height:24px}
       #nyfa-dex .dex-profile-description {margin:4px 0 0;color:#6f8293;font:11px/1.55 'DM Sans',sans-serif}
-      #nyfa-dex .dex-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #nyfa-dex .dex-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    #nyfa-dex .dex-stat.dex-avg {background:#e8f7f3;border-color:#c6e8de}
+    #nyfa-dex .dex-stat.dex-avg strong {color:#087365}
+    #nyfa-dex .dex-summary {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;color:#47666b;font:500 12px/1.4 'DM Sans',sans-serif}
+    #nyfa-dex .dex-summary strong {margin-left:4px;color:#143e43}
+    @media(max-width:560px){#nyfa-dex .dex-stats {grid-template-columns:repeat(2,minmax(0,1fr))}}
       #nyfa-dex .dex-stat {background:#f5f9fa;border:1px solid #e5eef0;border-radius:11px;padding:12px 13px}
       #nyfa-dex .dex-stat strong {display:block;font:800 22px/1.2 Manrope,sans-serif;color:#183c4d}
-      #nyfa-dex .dex-stat span {font:700 10px/1.35 'DM Sans',sans-serif;color:#6a8293;margin-top:5px;display:block}
+      #nyfa-dex .dex-stat span {font:700 12px/1.35 'DM Sans',sans-serif;color:#47666b;margin-top:5px;display:block}
       #nyfa-dex .dex-progress-title {display:flex;justify-content:space-between;gap:10px;font:800 11px Manrope,sans-serif;color:#556e7c;margin-bottom:7px}
       #nyfa-dex .dex-progress-track {height:9px;background:#e8f1f1;border-radius:12px;overflow:hidden}
       #nyfa-dex .dex-progress-fill {width:0%;height:100%;background:linear-gradient(90deg,#0b9288,#49d1b3);border-radius:12px;transition:width .3s}
@@ -190,6 +171,8 @@
             <option value="scheduled">Scheduled programmes</option>
             <option value="trained">Youth trained</option>
             <option value="completed">Completed sessions</option>
+            <option value="average">Average attendance</option>
+            <option value="remaining">Youth remaining</option>
             <option value="coverage">Youth target achieved (%)</option>
           </select>
           <button id="dex-reset" class="dex-reset" type="button">Show all districts</button>
@@ -212,8 +195,14 @@
           <div class="dex-stats">
             <div class="dex-stat"><strong id="dex-trained">—</strong><span>Youth trained</span></div>
             <div class="dex-stat"><strong id="dex-completed">—</strong><span>Sessions completed</span></div>
-            <div class="dex-stat"><strong id="dex-scheduled">—</strong><span>Scheduled sessions</span></div>
+            <div class="dex-stat dex-avg"><strong id="dex-average">—</strong><span>Average attendance</span></div>
             <div class="dex-stat"><strong id="dex-target">—</strong><span>Youth target</span></div>
+            <div class="dex-stat"><strong id="dex-remaining">—</strong><span>Youth remaining</span></div>
+            <div class="dex-stat"><strong id="dex-scheduled">—</strong><span>Scheduled sessions</span></div>
+          </div>
+          <div class="dex-summary">
+            <span>Last training <strong id="dex-last">—</strong></span>
+            <span id="dex-benchmark" hidden>National average <strong id="dex-national-avg">—</strong> per session</span>
           </div>
           <div><div class="dex-progress-title"><span>Target achieved</span><strong id="dex-coverage">—</strong></div>
             <div class="dex-progress-track"><div class="dex-progress-fill" id="dex-progress"></div></div></div>
@@ -246,16 +235,11 @@
       if (link) link.click();
     });
 
-    var dropdown = $('dpArea');
-    if (dropdown) dropdown.addEventListener('change', function () { reflect(dropdown.value, true); });
-    // The existing comparison table and chart also change dpSelected without
-    // dispatching a change event. Observe the table, and only read its selector.
-    var rows = $('dpRows');
-    if (rows) new MutationObserver(function () {
-      if (!isOpen()) return;
-      var v = $('dpArea') && $('dpArea').value || '';
-      if (v !== state.selected) reflect(v, true);
-    }).observe(rows, {childList:true});
+    // The dashboard publishes one consistent set of figures after a refresh,
+    // a map or area selection, or a change to the comparison table.
+    section.addEventListener('nyfa:districts', function (event) {
+      syncDistricts(event.detail);
+    });
 
     var nav = document.querySelector('.navbtn[data-section="districts"]');
     var mobile = document.querySelector('.mobile-tab[data-section="districts"]');
@@ -280,7 +264,7 @@
     if ($('dpSearch')) $('dpSearch').value = '';
     dropdown.value = name;
     dropdown.dispatchEvent(new Event('change', {bubbles:true}));
-    reflect(name, true);
+
   }
 
   function reflect(name, focusMap) {
@@ -307,7 +291,8 @@
       .map(function (n) {return areaFor(n)[state.mode];})
       .filter(function (v) {return typeof v === 'number' && isFinite(v) && v>0;});
     var max = Math.max.apply(null, [1].concat(values));
-    var ratio = state.mode === 'coverage' ? Math.min(1,value/100) : Math.min(1,Math.sqrt(value/max));
+    var ratio = state.mode === 'coverage' ? Math.min(1,value/100) :
+      state.mode === 'average' ? value/max : Math.min(1,Math.sqrt(value/max));
     if (ratio < .20) return '#c1e6dc';
     if (ratio < .45) return '#8ad4c1';
     if (ratio < .70) return '#51bea9';
@@ -325,9 +310,11 @@
       if (selected) l.bringToFront();
       var value = a[state.mode], metricLabel = {
         scheduled:'Scheduled sessions', trained:'Youth trained',
-        completed:'Completed sessions',coverage:'Target achieved'
+        completed:'Completed sessions',coverage:'Target achieved',
+        average:'Average attendance',remaining:'Youth remaining'
       }[state.mode];
-      var val = state.mode === 'coverage' && value !== null ? value.toFixed(1)+'%' : nfmt(value);
+      var val = state.mode === 'coverage' ? ProgrammeUI.pct(value) :
+        state.mode === 'average' ? ProgrammeUI.attendance(value) : nfmt(value);
       l.unbindTooltip();
       l.bindTooltip('<strong>'+name+'</strong><div>'+metricLabel+': '+val+'</div>',
         {sticky:true,direction:'top',className:'dex-map-tooltip'});
@@ -400,22 +387,10 @@
     });
   }
 
-  function readData(force) {
-    if (!(window.google && google.script && google.script.run)) return;
-    if (state.busy) return;
-    if (!force && state.data && Date.now()-state.lastFetched<4*60*1000) return;
-    state.busy = true;
-    google.script.run.withSuccessHandler(function (payload) {
-      state.busy=false;
-      if (!payload || !payload.dashboard || !Array.isArray(payload.sessions)) return;
-      state.data=payload;
-      state.lastFetched=Date.now();
-      restyle();
-      renderProfile();
-    }).withFailureHandler(function () {
-      state.busy=false;
-      text('dex-description','The statistics are temporarily unavailable. The existing district performance table remains available.');
-    }).getDashboardData(force === true);
+  function syncDistricts(snapshot) {
+    state.areas = new Map(snapshot.areas.map(function(a){return [a.name,a]}));
+    state.national = snapshot.national || {};
+    reflect(snapshot.selected, state.selected !== snapshot.selected);
   }
   function loadGallery() {
     if (state.photosLoaded || !(window.google && google.script && google.script.run)) return;
@@ -466,33 +441,20 @@
     text('dex-type',sel?(SPECIAL.indexOf(sel)>=0?'Additional reporting area':'District profile'):'National overview');
     text('dex-name',sel || 'Explore Sri Lanka');
     text('dex-description',sel?(SPECIAL.indexOf(sel)>=0?
-      'Separate programme reporting area; not a distinct administrative district.':
+      'Separate programme reporting area.':
       'Official training progress and scheduled activity for '+sel+'.'):
       'Click a district on the map, or choose any of the 28 reporting areas below.');
-    var a=sel?areaFor(sel):null, dashboard=state.data && state.data.dashboard || {};
-    var nat=dashboard.metrics || {};
-    var displayed={
-      trained:a?a.trained:amount(nat.youthTrained),
-      completed:a?a.completed:amount(nat.completedSessions),
-      scheduled:a?a.scheduled:amount(nat.scheduledSessions),
-      target:a?a.target:amount(nat.targetYouth)
-    };
-    // For selected areas, defer to the same visible district KPIs as the existing tab.
-    // This prevents alternative interpretations of the reporting workbook data.
-    if(sel && $('dpArea') && $('dpArea').value===sel) {
-      [['trained','dpKTrained'],['completed','dpKCompleted'],['scheduled','dpKScheduled'],['target','dpKTarget']].forEach(function(pair){
-        var node=$(pair[1]);
-        if(node && node.textContent.trim() && node.textContent.trim()!=='—') {
-          var val=Number(node.textContent.replace(/,/g,'').trim());
-          if(isFinite(val)) displayed[pair[0]]=val;
-        }
-      });
-    }
+    var a=sel?areaFor(sel):null, displayed=a||state.national;
     text('dex-trained',nfmt(displayed.trained));
     text('dex-completed',nfmt(displayed.completed));
     text('dex-scheduled',nfmt(displayed.scheduled));
     text('dex-target',nfmt(displayed.target));
-    var pct=displayed.target && displayed.trained!==null ? 100*displayed.trained/displayed.target : null;
+    text('dex-average',ProgrammeUI.attendance(displayed.average));
+    text('dex-remaining',nfmt(displayed.remaining));
+    text('dex-last',displayed.lastLabel || '—');
+    text('dex-national-avg',ProgrammeUI.attendance(state.national.average));
+    $('dex-benchmark').hidden=!sel || !Number.isFinite(state.national.average);
+    var pct=Number.isFinite(displayed.coverage)?displayed.coverage:null;
     text('dex-coverage',pct===null?'—':pct.toFixed(1)+'%');
     $('dex-progress').style.width=(pct===null?0:Math.max(0,Math.min(100,pct)))+'%';
     var host=$('dex-sessions');host.replaceChildren();
@@ -526,10 +488,8 @@
         loadGeo(0);
       }
     } else if (state.map) setTimeout(function () {state.map.invalidateSize();},30);
-    readData(false);
+    if (!state.areas.size) syncDistricts(ProgrammeUI.snapshot());
     loadGallery();
-    var dropdown=$('dpArea');
-    if (dropdown && dropdown.value!==state.selected) reflect(dropdown.value,false);
   }
 
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount);

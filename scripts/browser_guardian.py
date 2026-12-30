@@ -87,6 +87,19 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
                 page.locator('#map-advanced').wait_for(state='visible',timeout=5000)
                 page.locator('#map-toggle').click(timeout=8000)
             if tab=='districts':
+                if page.locator('#dpKAverage').inner_text()!=page.locator('#dex-average').inner_text():
+                    raise AssertionError('Attendance differs between district profile and summary')
+                page.locator('#dp-sort-jump').click(timeout=8000)
+                page.locator('#dpSort').select_option('average',timeout=8000)
+                for order in ('asc','desc'):
+                    page.locator('#dpOrder').select_option(order,timeout=8000)
+                    values=page.locator('#dpRows .dp-avg').all_text_contents()
+                    reported=[float(x) for x in values if x!='—']
+                    if not values or values[len(reported):].count('—')!=len(values)-len(reported):
+                        raise AssertionError('District attendance missing or unreported values sorted incorrectly')
+                    if reported!=sorted(reported,reverse=(order=='desc')):
+                        raise AssertionError('Average attendance was not sorted numerically')
+                page.locator('#dpSort').select_option('coverage',timeout=8000)
                 page.locator('#dp-compare').click(timeout=8000)
                 page.locator('#compare-body table').wait_for(state='visible',timeout=8000)
                 if page.locator('#compare-1').input_value()==page.locator('#compare-2').input_value():
