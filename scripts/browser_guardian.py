@@ -77,11 +77,41 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
                     match.click(timeout=5000)
                     page.locator('#overlay.on #modalBody').get_by_text('Reported participants',exact=True).wait_for(timeout=5000)
                     page.locator('#modalClose').click(timeout=5000)
+                explorer=page.locator('#session-explorer')
+                if explorer.locator('#explorer-content').is_visible():
+                    if not page.locator('#recent-title').evaluate('(n) => n.getBoundingClientRect().top < document.getElementById("session-explorer").getBoundingClientRect().top'):
+                        raise AssertionError('Recent reports should appear above the explorer')
+                    count=explorer.locator('#rows tr').count()
+                    if not count: raise AssertionError('No initial session explorer rows')
+                    if not explorer.locator('#low').is_disabled():
+                        for key in ('low','high'):
+                            explorer.locator('#'+key).click(timeout=6000)
+                            edge=explorer.locator('#'+key+' b').inner_text()
+                            if explorer.locator('#rows tr .numbers b').first.inner_text()!=edge:
+                                raise AssertionError('Attendance sort disagrees with the summary')
+                    if count>1:
+                        explorer.locator('#compare').click(timeout=6000)
+                        explorer.locator('#detail[open] #compared').wait_for(timeout=6000)
+                        if explorer.locator('#first').input_value()==explorer.locator('#second').input_value():
+                            raise AssertionError('Session comparison selected the same record twice')
+                        explorer.locator('#close').click(timeout=6000)
+                    if explorer.locator('#next').is_enabled():
+                        explorer.locator('#next').click(timeout=6000)
+                        if not explorer.locator('#pages').inner_text().startswith('Page 2 '):
+                            raise AssertionError('Session explorer pagination did not advance')
+                        explorer.locator('#prev').click(timeout=6000)
+                    print('PASS: Individual session explorer, attendance sorting and comparison')
+                else:
+                    explorer.locator('#no-register').wait_for(state='visible',timeout=6000)
+                page.locator('#session-plans > summary').click(timeout=6000)
+                page.locator('#table-sessions').wait_for(state='visible',timeout=6000)
             if tab=='sessions' and page.locator('#session-next').is_enabled():
                 page.locator('#session-next').click(timeout=8000)
                 if not page.locator('#session-page').inner_text().startswith('Page 2 '):
                     raise AssertionError('Session pagination did not advance')
                 page.locator('#session-prev').click(timeout=8000)
+            if tab=='sessions':
+                page.locator('#session-plans > summary').click(timeout=6000)
             if tab=='locations':
                 page.locator('#map-toggle').click(timeout=8000)
                 page.locator('#map-advanced').wait_for(state='visible',timeout=5000)

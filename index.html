@@ -676,7 +676,7 @@
 </style>
 <!-- End NYFA Micro-Animations -->
 
-<link rel="stylesheet" href="./programme-ui.css?v=3">
+<link rel="stylesheet" href="./programme-ui.css?v=4">
 </head>
 <body>
 <!-- NYFA STARTUP + PARTNERSHIPS v2.1 | Paste ONCE immediately after <body> -->
@@ -1039,7 +1039,7 @@
   <p class="footnote"><b>Data integrity:</b> Achievements are taken from the Dashboard tab, not estimated from the training calendar. The map displays only sessions with location coordinates. This website does not display NYSC contact names or phone numbers.</p>
 </section>
 <section class="section" id="sec-sessions">
-  <div class="page-head"><div><div class="eyebrow">Operational schedule</div><h1 class="h1">Training sessions</h1></div></div>
+  <div class="page-head"><div><div class="eyebrow">Session register</div><h1 class="h1">Training sessions</h1></div></div>
   <section class="recent-panel" aria-labelledby="recent-title">
     <div class="recent-heading">
       <h2 id="recent-title"><i data-icon="sessions"></i>Recently completed</h2>
@@ -1048,8 +1048,330 @@
     <div id="recent-list"></div>
     <p id="recent-note">Loading training reports…</p>
   </section>
+  <div id="session-explorer"><p class="footnote">Loading individual session reports…</p></div>
+  <template id="session-explorer-template">
+<style>
+*{box-sizing:border-box}
+:host{display:block;min-width:0;margin:22px 0 0;scroll-margin-top:105px;--ink:#123b40;--muted:#527074;--teal:#08776b;--line:#dae6e5;--navy:#0e3d42;--border:#c8dad9;font-family:"DM Sans","Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+h2,p{margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button{border:0;cursor:pointer;background:transparent;padding:0;font-weight:650}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled){transition:background .15s,border-color .15s,color .15s}
+:focus-visible{outline:3px solid #16b9aa;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ico{width:18px;height:18px;display:inline-block;vertical-align:middle;flex:none;stroke-width:1.8;pointer-events:none}
+.section-title,.viewbar,.tools,.order,.bottom,.pager,.dialog-top,.numbers,.pair-head{display:flex;align-items:center}
+.section-title,.viewbar,.bottom,.dialog-top,.pair-head{justify-content:space-between;gap:16px}
+.eyebrow{color:#08756b;font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.14em;margin-bottom:5px}
+h2,.figures b,.extreme b,.big{font-family:Manrope,"Segoe UI",system-ui,sans-serif;font-weight:750;letter-spacing:-.035em}
+h2{font-size:1.34rem;line-height:1.28}
+.btn,.link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;font-size:.90rem;white-space:nowrap}
+.btn{background:white;border:1px solid var(--border);border-radius:10px;color:#154f51;padding:9px 14px;box-shadow:0 1px 2px #103b4005}
+.btn:enabled:hover,.btn[aria-expanded=true]{border-color:#5bb4a7;background:#f1faf8}
+.btn.primary{background:var(--teal);color:white;border-color:var(--teal)}
+.btn.primary:enabled:hover{background:#046156}
+.btn[aria-expanded=true] .down{transform:rotate(180deg)}
+.link{color:var(--teal);padding:0 4px}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.summary{display:grid;grid-template-columns:1.85fr 1fr 1fr;align-items:stretch;border-radius:18px;background:linear-gradient(115deg,#0c474a,#0a5d59 64%,#0b5153);overflow:hidden;color:white;box-shadow:0 5px 14px #1046440a;margin-bottom:20px}
+.figures{display:grid;grid-template-columns:.9fr 1.09fr 1.23fr .85fr;align-items:center;padding:22px 0}
+.figures>div{display:grid;gap:4px;padding:0 12px 0 clamp(13px,1.6vw,26px)}
+.figures>div+div{border-left:1px solid #ffffff2b}
+.figures span,.extreme small{font-size:.875rem;line-height:1.3;color:#d0eeeb;font-weight:500}
+.figures b{font-size:clamp(1.68rem,2.3vw,2.05rem);line-height:1.2}
+.extreme{border-left:1px solid #ffffff38;color:white;align-self:stretch;padding:19px clamp(14px,1.5vw,24px);text-align:left;display:flex;align-items:center;gap:14px;min-width:0;background:#ffffff09}
+.extreme:enabled:hover{background:#ffffff18}
+.extreme:focus-visible{outline-color:white;outline-offset:-5px}
+.extreme .box{min-width:0;flex:1;display:grid;gap:2px}
+.extreme b{line-height:1.2;font-size:1.97rem;color:#98f5ce}
+#low b{color:#ffd793}
+.extreme small{display:flex;align-items:center;gap:6px}
+.extreme strong,.extreme .sub{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.extreme strong{font-size:.98rem;font-weight:650;letter-spacing:-.015em}
+.extreme .sub{color:#c7e3df;font-size:.81rem;font-weight:450}
+.extreme .ico{width:16px;height:16px}
+#high .ico{color:#98f5ce}
+#low .ico{color:#ffd793}
+.surface{background:#fff;border:1px solid #d5e1e1;box-shadow:0 3px 10px #143d4005;border-radius:18px;overflow:hidden}
+.section-title{padding:19px 24px 16px}
+.tools{gap:10px}
+.extra{margin-left:-4px}
+#filters{padding:0 24px}
+.base-grid{display:grid;grid-template-columns:minmax(250px,2.05fr) minmax(143px,1fr) minmax(134px,.82fr) auto auto;align-items:end;gap:12px}
+#filters label{display:grid;min-width:0;gap:6px;font-size:.86rem;font-weight:600;color:#35575a}
+.search{position:relative}
+.search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#5e7d7e}
+input,select{width:100%;max-width:100%;height:44px;border-radius:10px;border:1px solid var(--border);background:white;color:#143f44;padding:0 12px;font-weight:500;font-size:.91rem}
+#q{padding-left:40px;background:#f8fbfb}
+::placeholder{color:#5b7477;opacity:1;font-weight:400}
+input:hover,select:hover{border-color:#76aca7}
+input:focus,select:focus{outline:3px solid #1eaa921c;border-color:#108e80}
+select{appearance:none;cursor:pointer;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' fill='none' stroke='%23396264' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
+#advanced{height:44px}
+#badge{border-radius:12px;color:white;background:var(--teal);font-size:.8rem;padding:1px 7px}
+.advanced-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px;margin:16px 0 6px;padding:18px;background:#f4f9f8;border:1px solid #deebe7;border-radius:12px}
+#chips{padding:14px 24px 0;display:flex;flex-wrap:wrap;gap:7px}
+#chips button{font-size:.85rem;display:inline-flex;align-items:center;gap:6px;color:#116258;background:#edf8f5;padding:6px 10px;border-radius:18px}
+#chips button:hover{background:#deeee9}
+#chips .ico{width:15px;height:15px}
+.viewbar{padding:13px 24px 14px;scroll-margin-top:98px}
+.matches{font-size:.9rem;font-weight:500;color:var(--muted)}
+.matches b{font-weight:700;color:var(--ink)}
+.order{gap:10px}
+.order label{font-size:.875rem;color:var(--muted)}
+.order select,.bottom select{height:36px;width:auto;font-size:.875rem;font-weight:600;border-radius:8px}
+#missing{margin:0 24px 13px;color:var(--muted);font-size:.875rem}
+#results{overflow:hidden}
+table{width:100%;border-spacing:0;border-collapse:collapse;text-align:left;table-layout:fixed}
+th{background:#eff6f5;color:#3b5e61;border-block:1px solid #dfebea;font-size:.875rem}
+th,td{padding:12px 11px;overflow-wrap:anywhere}
+th:first-child,td:first-child{padding-left:24px}
+th:nth-child(1){width:15%}th:nth-child(2){width:26%}th:nth-child(3){width:15%}th:nth-child(4){width:11%}
+th:nth-child(5){width:13%}th:nth-child(6){width:15%}th:nth-child(7){width:5%}
+th button{display:flex;align-items:center;gap:5px;width:100%;text-align:left}
+th button:hover,th[aria-sort] button{color:#006e62}
+th .ico{width:15px;height:15px;opacity:.63}
+th[aria-sort] .ico{opacity:1;stroke-width:2.4}
+td{border-bottom:1px solid #e2ebeb;font-size:.94rem;font-weight:550;line-height:1.38}
+tr[data-open]{cursor:pointer}
+tbody tr:hover,tbody tr:focus-within{background:#f5fbf9}
+.venue{font-weight:600}
+.when time{font-weight:640;white-space:nowrap}
+.secondary{display:block;line-height:1.38;margin-top:3px;font-size:.823rem;color:var(--muted);font-weight:450}
+.code{font-weight:550;letter-spacing:.025em;font-size:.8rem}
+.partner{display:inline-flex;align-items:center;padding:4px 10px;font-size:.83rem;font-weight:650;border-radius:7px;background:#f0f5f4;color:#496669;white-space:nowrap}
+.john{background:#e9f2fc;color:#2b5e88}.slsm{background:#e3f5ef;color:#0a6b57}
+.timing{font-size:.865rem;color:#416365;font-weight:500}
+.timing.later{color:#8f5a10}.timing.earlier{color:#365e8a}
+.numbers{gap:12px}
+.numbers b{font-size:1.13rem;color:#0a625b;min-width:2.2ch;text-align:right}
+.track{height:7px;border-radius:10px;background:#e1eeeb;display:block;flex:1;max-width:110px}
+.track i{height:100%;border-radius:10px;background:#129686;display:block}
+.open{height:34px;width:34px;display:grid;place-items:center;color:#45696a;border-radius:8px}
+.open:hover{background:#e3f3ef;color:#08776b}
+td:last-child{padding-left:0}
+.empty{text-align:center;padding:40px 16px;background:#f8fbfa;border-top:1px solid var(--line)}
+.empty p{margin:0 0 14px}
+.bottom{padding:16px 24px}
+.bottom,.bottom label,.pager{font-size:.88rem;color:var(--muted);gap:12px}
+.bottom label{display:flex;align-items:center}
+.pager .btn{min-height:36px;padding:7px 13px;font-size:.86rem}
+footer{font-size:.835rem;color:#506b70;padding:14px 4px 18px;line-height:1.6}
+footer span{display:block}
+dialog{padding:0;border:0;box-shadow:0 20px 100px #061f2a38;border-radius:18px;width:min(820px,95vw);max-width:96vw;max-height:91vh;max-height:91dvh;overscroll-behavior:contain;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0a2f38a3;backdrop-filter:blur(2px)}
+dialog.single{width:min(575px,95vw)}
+.dialog-top{padding:22px 24px 18px;border-bottom:1px solid var(--line);background:#f7fbfa;position:sticky;top:0;z-index:1}
+.btn.close{padding:8px;min-width:42px}
+#detailBody{padding:22px 24px 24px}
+.choose,.metrics-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choose label{min-width:0;display:grid;gap:8px;font-weight:650;font-size:.9rem}
+.choose select{font-size:.88rem;text-overflow:ellipsis}
+.metrics-pair{margin-top:18px}
+.pair-head{background:#ecf7f4;border-radius:12px;padding:16px;gap:10px;flex-wrap:wrap}
+.pair-head strong{font-size:1.1rem;overflow-wrap:anywhere}
+.big{color:#08786b;font-size:2rem;line-height:1.1}
+.gap{font-size:.875rem;color:var(--muted);margin:12px 0 8px}
+.info-row{display:grid;grid-template-columns:minmax(110px,.8fr) repeat(2,minmax(0,1.25fr));border-bottom:1px solid var(--line);padding-block:12px;gap:14px;font-size:.93rem;align-items:start}
+.info-row>span{color:var(--muted);font-size:.875rem}
+.info-row>strong{font-weight:600;overflow-wrap:anywhere}
+.single .info-row{grid-template-columns:minmax(110px,.8fr) minmax(0,1.35fr)}
+.single .pair-head{margin-bottom:12px}
+.dialog-action{margin-top:20px;display:flex;gap:12px;justify-content:flex-end}
+.pair-head small{font-size:.84rem;font-weight:500;color:#416566}
+.pair-head .stat{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+
+@media(max-width:1180px){
+ .figures>div{padding-inline:13px}.summary{grid-template-columns:1.9fr 1fr 1fr}.extreme{padding-inline:13px;gap:10px}
+ th,td{padding-inline:8px}
+}
+@media(max-width:1050px){
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))}.figures{grid-column:1/-1;padding:16px 4px;grid-template-columns:repeat(4,minmax(0,1fr))}.figures>div{padding-left:20px}
+ .extreme{border-top:1px solid #ffffff38;padding:14px 22px}.extreme#high{border-left:0}
+ th:nth-child(5),td:nth-child(5){display:none}
+ th:nth-child(1){width:18%}th:nth-child(2){width:31%}th:nth-child(3){width:16%}th:nth-child(4){width:12%}th:nth-child(6){width:18%}
+ .advanced-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .base-grid{gap:10px;grid-template-columns:minmax(190px,2fr) minmax(125px,1fr) 126px auto auto}
+}
+@media(max-width:860px){
+ .base-grid{grid-template-columns:1fr 1fr auto auto}.search{grid-column:1/-1}
+ .advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #filters{padding:0 16px}.section-title,.viewbar,.bottom{padding-inline:16px}
+ .viewbar{flex-wrap:wrap;gap:10px}
+ th:first-child,td:first-child{padding-left:16px}
+ .numbers{gap:6px}
+ .extra{display:none}
+}
+@media(max-width:760px){
+ thead{display:none}
+ table,tbody,td{display:block;width:100%}
+ #results{border-top:1px solid var(--line)}
+ tbody tr{display:grid;position:relative;grid-template-columns:minmax(0,1fr) 106px;gap:4px 12px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
+ td,td:first-child,td:last-child{padding:0;border:0;min-width:0}
+ td.when{grid-row:1;grid-column:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:#416365}
+ .when .secondary{margin:0}
+ td.venue{grid-column:1;grid-row:2;font-size:.99rem}
+ .venue .code{margin-top:4px}
+ td.location{grid-area:3/1;display:flex;gap:7px;flex-wrap:wrap;align-items:baseline;font-size:.88rem}
+ .location .secondary{margin-top:0}
+ td:nth-child(4){grid-area:1/2;justify-self:end;text-align:right}
+ td:nth-child(5){display:block;grid-area:4/1;font-size:.81rem}
+ td:nth-child(6){grid-area:2/2;text-align:right}
+ .numbers{flex-direction:column;align-items:end}
+ .track{flex:auto;width:80px}.numbers b{font-size:1.36rem}
+ td:last-child{position:absolute;right:10px;bottom:8px;width:auto}
+ .open{border:1px solid var(--line);width:auto;display:flex;padding:6px 9px;gap:6px}
+ .open::before{content:"Details";font-size:.81rem}
+ .open .ico{width:15px}
+ .bottom{flex-wrap:wrap}.base-grid input,.viewbar select,.advanced-grid input,.advanced-grid select,.base-grid select,.choose select{font-size:1rem}
+ .section-title{gap:10px}
+ .matches{font-size:.86rem}
+ .viewbar{justify-content:space-between}
+}
+@media(max-width:610px){
+ .figures{padding:14px 0;grid-template-columns:.83fr 1.02fr 1.12fr .9fr}
+ .figures>div{padding:0 7px;text-align:center}
+ .figures span{font-size:.79rem}.figures b{font-size:1.48rem}
+ .figures>div:nth-child(3) span{font-size:0}.figures>div:nth-child(3) span::after{content:"Average";font-size:.79rem}
+ .extreme{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;padding:12px}
+ .extreme .box{display:contents}
+ .extreme b{font-size:1.5rem;grid-area:1/1}
+ .extreme small{font-size:.78rem;line-height:1.15}.extreme small .ico{display:none}
+ .extreme strong,.extreme .sub{white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;align-self:start}
+ .extreme strong{font-size:.87rem;line-height:1.3}.extreme .sub{font-size:.75rem}
+ .summary{margin-bottom:14px;border-radius:14px}.surface{border-radius:14px}
+ .section-title{padding:15px 13px 12px;flex-wrap:wrap}h2{font-size:1.16rem}
+ .tools{gap:6px}.tools .btn{min-height:36px;font-size:.81rem;padding:7px 9px;gap:5px}
+ .tools .ico{width:15px}
+ #filters{padding:0 13px}
+ .base-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .base-grid .link{justify-self:end}
+ .base-grid select,.advanced-grid select,.order select{padding-left:9px;padding-right:25px;background-position:right 6px center}
+ .advanced-grid{padding:12px;gap:12px 9px;border-radius:10px}
+ .advanced-grid label{align-content:end}
+ .advanced-grid input{padding-inline:6px;min-width:0;-webkit-appearance:none}
+ #advanced{padding-inline:6px;gap:6px;font-size:.84rem}
+ #q{font-size:1rem}#q::placeholder{font-size:.88rem}
+ .viewbar{padding:11px 13px 14px;gap:10px}
+ .order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+ .order select{width:100%;height:40px}
+ .order label{display:none}
+ .bottom{justify-content:center;gap:12px}.bottom .pager{gap:10px}
+ .info-row,.single .info-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:.9rem;padding-block:10px}
+ .info-row>span,.single .info-row>strong{grid-column:1/-1}
+ #detailBody,.dialog-top{padding:16px 13px}
+ .choose,.metrics-pair{gap:10px}
+ .pair-head{padding:11px;gap:4px}.pair-head strong{font-size:.94rem}.pair-head .stat{gap:5px}
+ .big{font-size:1.7rem}.dialog-action{justify-content:center;flex-wrap:wrap}
+ .choose select{padding-left:6px}
+}
+@media(max-width:420px){
+ .tools{flex:1;justify-content:space-between}
+ .tools .btn{flex:1}
+ #filters,.viewbar{padding-inline:11px}
+ .section-title{padding-inline:11px}
+ .figures span,.figures>div:nth-child(3) span::after{font-size:.73rem}
+ .figures>div{padding:0 3px}
+ .advanced-grid{padding:10px 8px}
+}
+@media(max-width:370px){.advanced-grid{grid-template-columns:1fr}.figures{grid-template-columns:repeat(2,1fr);row-gap:14px}.figures>div:nth-child(3){border-left:0}.extreme{padding:10px}.tools{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:610px){.advanced-grid label{font-size:.815rem!important}.advanced-grid select{font-size:.9rem; text-overflow:ellipsis}.viewbar{scroll-margin-top:98px}.btn.close{min-width:38px;min-height:38px}}
+.extreme strong{display:-webkit-box;white-space:normal;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.28;overflow-wrap:anywhere}
+.btn.close .ico{width:21px;height:21px}
+#no-register{padding:20px 24px;margin-bottom:18px}
+#no-register p{font-size:.94rem;margin-top:7px;color:var(--muted)}
+#more-source{margin-top:3px}
+.extreme .sub{overflow-wrap:anywhere}
+@media(max-width:610px){:host{margin-top:14px}.advanced-grid input[type=date]{max-width:100%}}
+</style>
+<section id="no-register" class="surface" hidden>
+ <h2>Session explorer</h2>
+ <p role="status">Individual session reports aren’t available in this update. Refresh the dashboard to try again.</p>
+</section>
+<div id="explorer-content" hidden>
+<section class="summary" aria-label="Attendance for the current selection">
+ <div class="figures">
+  <div><span>Sessions</span><b id="kCount">—</b></div>
+  <div><span>Youth trained</span><b id="kTotal">—</b></div>
+  <div><span>Avg. attendance</span><b id="kMean">—</b></div>
+  <div><span>Median</span><b id="kMedian">—</b></div>
+ </div>
+ <button id="high" class="extreme" type="button"></button>
+ <button id="low" class="extreme" type="button"></button>
+</section>
+<section class="surface" aria-labelledby="title">
+ <div class="section-title">
+  <h2 id="title">Session explorer</h2>
+  <div class="tools">
+   <button type="button" class="btn" id="compare"><i data-icon="compare"></i>Compare<span class="extra"> sessions</span></button>
+   <button type="button" class="btn primary" id="export"><i data-icon="download"></i>Export CSV</button>
+  </div>
+ </div>
+ <form id="filters" autocomplete="off">
+  <div class="base-grid">
+   <label class="search"><span class="sr">Search by venue, session ID, district or DS division</span><i data-icon="search"></i><input id="q" type="search" placeholder="Search venue, session ID or DS division"></label>
+   <label><span class="sr">District</span><select id="district"><option value="">All districts</option></select></label>
+   <label><span class="sr">Training partner</span><select id="partner"><option value="">All CBOs</option></select></label>
+   <button class="btn" id="advanced" type="button" aria-expanded="false" aria-controls="advancedFields"><i data-icon="filter"></i>More filters<span id="badge" hidden></span></button>
+   <button class="link" id="clear" type="button">Reset</button>
+  </div>
+  <div id="advancedFields" class="advanced-grid" hidden>
+   <label>DS division<select id="division"><option value="">All DS divisions</option></select></label>
+   <label>Day of training<select id="day"><option value="">All days</option><option value="weekday">Weekdays</option><option value="weekend">Weekends</option></select></label>
+   <label>Training date from<input id="from" type="date"></label>
+   <label>Training date to<input id="to" type="date"></label>
+   <label>Compared with schedule<select id="timing"><option value="">Any timing</option><option value="same">On scheduled date</option><option value="changed">Date changed</option><option value="earlier">Earlier than planned</option><option value="later">Later than planned</option><option value="nodate">No linked date</option></select></label>
+   <label>Attendance<select id="group"><option value="">All counts</option><option value="above">Above national average</option><option value="below">Below national average</option><option value="known">Attendance reported</option><option value="unknown">Attendance missing</option></select></label>
+   <label>Min. participants<input id="min" type="number" inputmode="numeric" min="0" step="1" placeholder="No minimum"></label>
+   <label>Max. participants<input id="max" type="number" inputmode="numeric" min="0" step="1" placeholder="No maximum"></label>
+  </div>
+ </form>
+ <div id="chips" hidden></div>
+ <div class="viewbar" id="viewbar">
+  <div class="matches" role="status" aria-live="polite" id="matched"></div>
+  <div class="order"><label for="sort">Sort by</label><select id="sort" aria-label="Sort by"><option value="youth">Attendance</option><option value="date">Training date</option><option value="district">District</option><option value="division">DS division</option><option value="venue">Venue</option><option value="partner">CBO</option><option value="id">Session ID</option><option value="shift">Days from plan</option></select>
+  <select id="direction" aria-label="Sort order"><option value="desc">Highest first</option><option value="asc">Lowest first</option></select></div>
+ </div>
+ <div id="missing" hidden></div>
+ <div id="warning" class="empty" hidden><p id="noText"></p><button class="btn" type="button" id="resetAll">Clear filters</button></div>
+ <div id="results">
+  <table aria-label="Individual completed training sessions">
+   <thead><tr>
+    <th scope="col"><button data-sort="date">Training date</button></th>
+    <th scope="col"><button data-sort="venue">Venue</button></th>
+    <th scope="col"><button data-sort="district">District</button></th>
+    <th scope="col"><button data-sort="partner">CBO</button></th>
+    <th scope="col"><button data-sort="shift">vs. plan</button></th>
+    <th scope="col"><button data-sort="youth">Participants</button></th>
+    <th scope="col"><span class="sr">Details</span></th>
+   </tr></thead><tbody id="rows"></tbody>
+  </table>
+  <div class="bottom">
+   <label>Rows per page<select id="per"><option>10</option><option>25</option><option>50</option><option value="all">All</option></select></label>
+   <div class="pager"><button id="prev" class="btn">Previous</button><span id="pages"></span><button id="next" class="btn">Next</button></div>
+  </div>
+ </div>
+</section>
+<footer>
+ <span>Training dates, venues and attendance come from the Session Register. DS assignments and scheduled dates are linked by session ID.</span>
+ <span id="sourceNote"></span>
+ <span id="more-source" hidden></span>
+</footer>
+</div>
+<dialog id="detail" aria-labelledby="detailTitle">
+ <div class="dialog-top"><div><div class="eyebrow" id="dialogLabel">Session register</div><h2 id="detailTitle">Session details</h2></div>
+ <button type="button" class="btn close" id="close" aria-label="Close details" autofocus><i data-icon="close"></i></button></div>
+ <div id="detailBody"></div>
+</dialog>
+  </template>
+  <details id="session-plans">
+   <summary><i data-icon="calendar"></i>Programme schedule<i data-icon="down"></i></summary>
   <div class="recent-directory" id="session-directory">
-    <h2>All sessions</h2>
+    <span>Dates and venues from the Master Schedule</span>
     <button class="ui-btn" id="csv-sessions" type="button"><i data-icon="download"></i>Export CSV</button></div>
   <div class="tablepanel">
     <div class="filters ui-filters">
@@ -1070,6 +1392,7 @@
       <button type="button" class="ui-btn" id="session-next" aria-label="Next page" disabled><i data-icon="next"></i></button></div>
     </div>
   </div>
+  </details>
 </section>
       <section class="section" id="sec-locations">
         <div class="page-head">
@@ -1256,7 +1579,7 @@
   <form method="dialog"><button type="submit" aria-label="Close" class="ui-btn" autofocus><i data-icon="close"></i></button></form></div>
   <div id="area-content"></div>
 </dialog>
-<script src="./programme-ui.js?v=2"></script>
+<script src="./programme-ui.js?v=3"></script>
 <script src="./bridge.js?v=4"></script>
   <!-- NYFA PHOTO GALLERY ADD-ON
      Paste this ENTIRE block into your existing Index.html, immediately
@@ -1414,7 +1737,7 @@ nav.addEventListener('click',function(){if(!sec.classList.contains('nyfa-albums-
   </div>
 </dialog>
 
-<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">Training details</div><h2 id="modalTitle"></h2></div><button class="close" id="modalClose" aria-label="Close"><i data-icon="close"></i></button></div><div id="modalBody" class="detail-grid"></div><a class="primary-link" id="modalMaps" href="#" target="_blank" rel="noopener noreferrer">Open venue in Google Maps <i data-icon="external"></i></a></div></div>
+<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">Training details</div><h2 id="modalTitle"></h2></div><button class="close" id="modalClose" aria-label="Close"><i data-icon="close"></i></button></div><div id="modalBody" class="detail-grid"></div><div class="session-actions"><button type="button" class="ui-btn" id="modalCompare" hidden><i data-icon="compare"></i>Compare sessions</button><a class="primary-link" id="modalMaps" href="#" target="_blank" rel="noopener noreferrer">Open venue in Google Maps <i data-icon="external"></i></a></div></div></div>
 
 
 <script>
@@ -1564,7 +1887,12 @@ $('dashboardSource').textContent=demo?'DEMONSTRATION DATA ONLY · These values a
   webSafeSection('Data Checks',renderDataChecks);
   webSafeSection('National progress',renderProgress);
   webSafeSection('CBO progress',renderCboProgress);
-  webSafeSection('Recently completed',renderRecentSessions);
+  var individual=null;
+  webSafeSection('Recently completed',function(){
+    individual=individualRegisterReports(data,mapToday());
+    renderRecentSessions(individual);
+  });
+  webSafeSection('Session explorer',function(){renderSessionExplorer(individual)});
   if(data.reliability && ['summary','unavailable'].indexOf(data.reliability.mode)>=0){
     $('upcoming').innerHTML='<div class="empty">Session details are unavailable in a historical KPI-only backup.</div>';
     $('homeMappedCount').textContent='—';
@@ -1590,12 +1918,17 @@ function shortCbo(value){
   if(/stjohn|saintjohn/.test(key)||key==='sja'||key==='sjasl')return 'St John';
   return raw;
 }
+// Use the same district assignment only when a reported training partner is missing.
+function assignedTrainingPartner(district){
+  var key=String(district||'').trim().toLowerCase().replace(/\s+district$/,'');
+  if(key==='ratnapura'||key==='rathnapura')return 'SLSM';
+  if(['matale','mullaitivu','mullativu','puttalam','batticaloa','galle'].includes(key))return 'St John';
+  return '';
+}
 // The Master Schedule supplies the open workload. Reported totals come from
 // the verified, all-date breakdown, independent of the weekly chart window.
 function cboSummary(payload) {
   var dash=payload.dashboard||{}, metrics=dash.metrics||{}, m=dash.momentum||{};
-  var fallback={ratnapura:'slsm',rathnapura:'slsm',matale:'john',mullaitivu:'john',
-    mullativu:'john',puttalam:'john',batticaloa:'john',galle:'john'};
   var rows=['slsm','john','other'].map(function(key,i) {
     return {key:key,name:['SLSM','St John','Unassigned'][i],scheduled:0,completed:0,youth:0,register:0};
   });
@@ -1603,10 +1936,9 @@ function cboSummary(payload) {
   function org(record, field, count) {
     var raw=shortCbo(record.cbo);
     if(!raw) {
-      var district=String(record.district||'').trim().toLowerCase().replace(/\s+district$/,'');
-      var match=Object.prototype.hasOwnProperty.call(fallback,district)?fallback[district]:null;
+      var match=assignedTrainingPartner(record.district);
       if(match && field) derived[field]+=count;
-      return rows[match==='slsm'?0:match==='john'?1:2];
+      return rows[match==='SLSM'?0:match==='St John'?1:2];
     }
     return rows[raw==='SLSM'?0:raw==='St John'?1:2];
   }
@@ -2103,7 +2435,7 @@ function recentReports(payload,today){
     return b.date.localeCompare(a.date)||a.district.localeCompare(b.district);
   });
 }
-// Use individual, verified records only inside Recently completed. Neither the
+// Use individual, verified records for the recent list and the explorer. Neither the
 // master schedule nor the shared district/attendance aggregates are modified.
 var recentRegisterDetails=new Map();
 function individualRegisterReports(payload,today){
@@ -2136,7 +2468,7 @@ function individualRegisterReports(payload,today){
     // Keep the linked division separate from the actual training location.
     // Show it in the heading only if the register itself names that division.
     var assigned=clean(s.ds);
-    r.session={id:s.id,date:r.date,district:r.district,ds:r.ds,assignedDs:assigned,
+    r.session={id:s.id,date:r.date,district:r.district,ds:r.ds,assignedDs:assigned,planned:clean(s.date),
       venue:r.venue,cbo:r.cbo,completedInRegister:true};
     if(!r.ds && assigned && r.venue.toLowerCase().includes(assigned.toLowerCase()))r.ds=assigned;
   });
@@ -2160,7 +2492,7 @@ function recentRow(g){
       (g.youth===null?'Not reported':g.youth===1?'participant':'participants')+'</span>'+
     (s?ProgrammeUI.icon('next'):'')+'</'+tag+'>';
 }
-function renderRecentSessions(){
+function renderRecentSessions(individual){
   reportedSessions.clear();
   recentRegisterDetails.clear();
   var list=$('recent-list'), more=$('recent-more'), note=$('recent-note');
@@ -2169,7 +2501,6 @@ function renderRecentSessions(){
   note.textContent='No verified training reports are available yet.';
   var today=mapToday(), reports=recentReports(data,today);
   reports.forEach(function(g){if(g.session)reportedSessions.set(g.session,g)});
-  var individual=individualRegisterReports(data,today);
   if(individual){
     reports=individual;
     reports.forEach(function(g){if(g.session)recentRegisterDetails.set(g.session.id,g)});
@@ -2187,6 +2518,33 @@ function renderRecentSessions(){
   }
   more.onclick=function(){display(more.getAttribute('aria-expanded')!=='true')};
   display(!more.hidden && more.getAttribute('aria-expanded')==='true');
+}
+var sessionExplorer;
+function renderSessionExplorer(records){
+  if(!sessionExplorer){
+    sessionExplorer=ProgrammeUI.createSessionExplorer($('session-explorer'),$('session-explorer-template'));
+  }
+  var metrics=(data.dashboard||{}).metrics||{};
+  sessionExplorer.update((records||[]).map(function(r){
+    // Only a unique, completed session with the same ID and district can supply
+    // a planned date or assigned division. Actuals always come from the register.
+    var linked=r.session, planned=linked && linked.planned;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(planned) || !isFinite(Date.parse(planned)) ||
+       new Date(planned).toISOString().slice(0,10)!==planned)planned='';
+    return {id:linked?linked.id:'',date:r.date,district:r.district,venue:r.venue,
+      ds:linked?linked.ds:r.ds,assignedDs:linked?linked.assignedDs:'',planned:planned,
+      cbo:r.cbo,assignedCbo:r.cbo?'':assignedTrainingPartner(r.district),youth:r.youth};
+  }),(metrics.completedSessions||{}).value);
+}
+function openProgrammeSchedule(district){
+  setSection('sessions');
+  sessionPage=1;
+  $('search-sessions').value=$('status-sessions').value='';
+  $('district-sessions').value=district||'';
+  $('session-plans').open=true;
+  if(webDataLoaded && !/^(summary|unavailable)$/.test((data.reliability||{}).mode))renderTable('sessions');
+  $('session-plans').scrollIntoView({block:'start'});
+  $('session-plans').querySelector('summary').focus({preventScroll:true});
 }
 var sessionPage=1;
 function renderTable(which){
@@ -2543,6 +2901,12 @@ function openDetail(id,registerReport){
   if(!registerReport)items.push(['Expected participants',s.expected==null?'Not reported':num(s.expected)]);
   items.push(['Session status',mapStage(s).label]);
   $('modalBody').innerHTML=items.map(function(a){return '<span class="key">'+safe(a[0])+'</span><span class="value">'+safe(a[1])+'</span>'}).join('');
+  var compare=$('modalCompare');
+  compare.hidden=!(registerReport && sessionExplorer && sessionExplorer.canCompare(s.id));
+  compare.onclick=compare.hidden?null:function(){
+    $('overlay').classList.remove('on');
+    sessionExplorer.compareById(s.id);
+  };
   $('modalMaps').style.display=registerReport&&!s.venue?'none':'';
   $('modalMaps').href=mapCoordsUrl(s);$('overlay').classList.add('on');$('modalClose').focus()}
 function exportCsv(which){var rows=filtered(which);var h=['Session ID','Date','Start Time','End Time','District','DS Division','Venue','CBO','Expected Participants','Training Status'];var vals=rows.map(function(s){return [s.id,s.date,s.start,s.end,s.district,s.ds,s.venue,s.cbo,s.expected==null?'':s.expected,mapStage(s).label]});var csv=[h].concat(vals).map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='First_Aid_Training_Sessions.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
@@ -2579,7 +2943,7 @@ function setSection(name){current=name;document.querySelectorAll('.section').for
   });
 })();
 
-document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){sessionPage=1;renderTable('sessions')};el.addEventListener(el.tagName==='SELECT'?'change':'input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
+document.querySelectorAll('.navbtn,.mobile-tab').forEach(function(b){b.addEventListener('click',function(){setSection(b.dataset.section)})});document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.jump==='sessions')openProgrammeSchedule('');else setSection(b.dataset.jump)})});document.querySelectorAll('#search-sessions,#district-sessions,#status-sessions').forEach(function(el){var cb=function(){sessionPage=1;renderTable('sessions')};el.addEventListener(el.tagName==='SELECT'?'change':'input',el.id==='search-sessions'?webDebounce(cb,180):cb)});$('dpArea').addEventListener('change',function(){dpSelected=this.value;dpRender();});$('dpSort').addEventListener('change',dpRender);$('dpSearch').addEventListener('input',webDebounce(dpRender,180));$('dpExport').addEventListener('click',dpExportCsv);$('district-locations').addEventListener('change',renderLocations);
 $('dpOrder').addEventListener('change',dpRender);
 $('dp-sort-jump').addEventListener('click',function(){
   $('dpTableHead').scrollIntoView({block:'start'});
@@ -2611,7 +2975,7 @@ $('mapStatus').addEventListener('change',renderLocations);
 $('mapSearch').addEventListener('input',webDebounce(renderLocations,220));
 $('mapMappedOnly').addEventListener('change',renderLocations);
 $('mapCSV').addEventListener('click',mapExportCsv);
-$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail,t.closest("#recent-list")?recentRegisterDetails.get(t.dataset.detail):null);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=d.dataset.district;renderTable('sessions')}var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto){setSection('sessions');sessionPage=1;$('search-sessions').value=$('status-sessions').value='';$('district-sessions').value=goto.dataset.dpSeeSessions;renderTable('sessions');}});
+$('mapReset').addEventListener('click',function(){$('district-locations').value='';$('mapStatus').value='';$('mapSearch').value='';$('mapMappedOnly').checked=false;renderLocations();});$('refreshBtn').addEventListener('click',function(){load(true);});$('csv-sessions').addEventListener('click',function(){exportCsv('sessions')});$('mobiletoggle').addEventListener('click',function(){if($('sidebar').classList.contains('open'))closeMobileNav(true);else openMobileNav()});$('sidebarClose').addEventListener('click',function(){closeMobileNav(true)});$('mobileNavBackdrop').addEventListener('click',function(){closeMobileNav(true)});$('modalClose').addEventListener('click',function(){$('overlay').classList.remove('on')});$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('overlay').classList.remove('on');closeMobileNav(true)}});document.addEventListener('click',function(e){var t=e.target.closest('[data-detail]');if(t)openDetail(t.dataset.detail,t.closest("#recent-list")?recentRegisterDetails.get(t.dataset.detail):null);var mp=e.target.closest('[data-map-pin]');if(mp)mapZoomToSession(mp.dataset.mapPin);var d=e.target.closest('[data-district]');if(d)openProgrammeSchedule(d.dataset.district);var sel=e.target.closest('[data-dp-select]');if(sel){dpSelected=sel.dataset.dpSelect;$('dpSearch').value='';dpRender();document.getElementById('sec-districts').scrollIntoView({behavior:'smooth',block:'start'});}var goto=e.target.closest('[data-dp-see-sessions]');if(goto)openProgrammeSchedule(goto.dataset.dpSeeSessions);});
 
 // NYFA National Training Momentum v2.0
 // Replace the old momentum block with this full block.
@@ -3571,6 +3935,7 @@ paint = function () {
   mount();
 })();
 webWatchHomeMap();
+if(location.hash==='#training-sessions')setSection('sessions');
 load();if(typeof google!=='undefined'&&google.script&&google.script.run){setInterval(function(){if(!document.hidden)load();},5*60*1000);window.addEventListener('online',function(){if(!document.hidden)load();});}
 })();
 </script>

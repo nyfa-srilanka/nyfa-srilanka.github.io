@@ -360,3 +360,17 @@ button.recent-row:focus-visible,#recent-more:focus-visible{outline:2px solid #08
   .dp-sort-controls{grid-template-columns:1fr}
   #sec-districts .dp-actions .ui-btn{font-size:12px;padding:8px}
 }
+
+#sec-sessions .h1{color:#123b40}
+#session-plans{margin-top:4px;scroll-margin-top:98px;border-top:1px solid #cbdad9}
+#session-plans>summary{list-style:none;display:flex;align-items:center;gap:9px;cursor:pointer;padding:16px 4px;color:#175f5b;font:700 15px/1.4 'DM Sans',sans-serif}
+#session-plans>summary::-webkit-details-marker{display:none}
+#session-plans>summary .ui-icon:last-child{margin-left:auto}
+#session-plans[open]>summary .ui-icon:last-child{transform:rotate(180deg)}
+#session-plans .recent-directory{margin-top:0}
+#session-plans .recent-directory span{font:600 14px/1.35 'DM Sans',sans-serif;color:#446369}
+#session-plans>summary:focus-visible{outline:2px solid #08796d;outline-offset:1px}
+body:has(#session-explorer[data-dialog-open]){overflow:hidden}
+.session-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#modalCompare[hidden]{display:none}
+#overlay .modal{max-height:90vh;max-height:90dvh;overflow-y:auto}
