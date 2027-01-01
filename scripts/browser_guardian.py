@@ -27,7 +27,15 @@ def smoke(browser, name, base, mobile=False, unavailable=False):
     page.on('pageerror',lambda error: errors.append(type(error).__name__))
     try:
         page.goto(base,wait_until='domcontentloaded',timeout=45000)
-        page.wait_for_function("document.querySelector('#dashboardSource')?.textContent.includes('PUBLISHED PROGRAMME DATA')",timeout=25000)
+        page.wait_for_function("""() => {
+            const state = document.getElementById('syncState');
+            return ['recent','live','cached'].includes(state?.dataset.mode);
+        }""", timeout=25000)
+        stamp = page.locator('#syncState')
+        if not stamp.is_visible() or not stamp.inner_text().startswith('As of '):
+            raise AssertionError('Missing programme reporting time')
+        if page.locator('#modeTag').count() or page.locator('#healthBanner').is_visible():
+            raise AssertionError('Unexpected status badge or notice on the programme dashboard')
         # Verify the four homepage measures and the separate presentation count.
         home = page.locator('#sec-overview .home-kpis')
         ids = home.locator('.metric-num').evaluate_all('nodes => nodes.map(node => node.id)')

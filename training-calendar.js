@@ -231,8 +231,9 @@
     #sec-calendar .nyfa-cal-summary span{font:700 11px/1.35 Manrope,sans-serif;color:#7a8d9b}
     #sec-calendar .nyfa-cal-summary strong{font:800 25px/1.1 Manrope,sans-serif;color:#1c4457;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
     #sec-calendar .nyfa-cal-summary>div:first-child strong{color:#058a7f}
-    #sec-calendar .nyfa-cal-source{font:11px/1.6 'DM Sans',sans-serif;color:#617e8f;margin:0 0 14px;padding:8px 12px;background:#edf7f6;border-left:3px solid #28a79c;border-radius:5px}
-    #sec-calendar .nyfa-cal-source.is-error{background:#fff6ed;border-color:#de9c57;color:#9b6436}
+    #sec-calendar .nyfa-cal-source{font:12px/1.6 'DM Sans',sans-serif;color:#49676c;margin:0 0 14px}
+    #sec-calendar .nyfa-cal-source:empty{display:none}
+    #sec-calendar .nyfa-cal-source.is-error{color:#823e2e}
     #sec-calendar .nyfa-cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-bottom:7px}
     #sec-calendar .nyfa-cal-week>span{text-align:center;padding:8px 0;color:#71879a;font:800 10px Manrope,sans-serif;letter-spacing:.5px}
     #sec-calendar .nyfa-cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
@@ -421,11 +422,11 @@
   function fetchSchedule() {
     if (loading) { queuedReload=true; return; }
     if (!(window.google && window.google.script && window.google.script.run)) {
-      sourceLine('The public dashboard connection is unavailable. Please reload the page.', true); return;
+      sourceLine('The calendar is temporarily unavailable. Please reload the page.', true); return;
     }
     loading=true;
     if (!data) {
-      sourceLine('Loading the published national schedule…');
+      sourceLine('Loading calendar…');
       el('nyfa-cal-results').innerHTML = '<div class="nyfa-cal-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>';
     }
     function finish() {
@@ -434,25 +435,23 @@
     }
     window.google.script.run.withSuccessHandler(function (result) {
       if (!result || !Array.isArray(result.sessions) || !result.dashboard) {
-        sourceLine('The calendar received an invalid programme schedule. Existing data, if available, is retained.', true);
+        sourceLine('The schedule could not be updated. Please try again.', true);
         finish();return;
       }
       var reliability = result.reliability && result.reliability.mode || '';
       if (reliability === 'summary' || reliability === 'unavailable') {
-        sourceLine('The schedule is temporarily unavailable. Only a historical summary was received.', true);
+        sourceLine('The schedule is temporarily unavailable.', true);
         if (!data) el('nyfa-cal-results').innerHTML='<div class="nyfa-cal-empty">Calendar dates cannot be verified right now. Please try again later.</div>';
         finish();return;
       }
       data=result;
       lastLoadedAt=Date.now();
       populateFilters();
-      var snapshotLabel = reliability === 'recent' ? 'Recent published snapshot' : reliability === 'live' ? 'Published programme data' : 'Available programme records';
       var undated = result.sessions.filter(function (s) { return !asDate(s.date); }).length;
-      var suffix = undated ? ' · ' + numeral(undated) + ' undated programme(s) are not shown in the calendar' : '';
-      sourceLine(snapshotLabel + ' · Master Schedule and published completion flags' + (result.fetchedAt ? ' · ' + result.fetchedAt : '') + suffix);
+      sourceLine(undated ? numeral(undated) + (undated===1 ? ' session is awaiting a date.' : ' sessions are awaiting dates.') : '');
       render();finish();
     }).withFailureHandler(function () {
-      sourceLine('Unable to refresh the published schedule. ' + (data ? 'Previously loaded information remains visible.' : 'Please try again.'), true);
+      sourceLine('The schedule could not be updated. ' + (data ? 'The previous schedule is shown.' : 'Please try again.'), true);
       if (!data) el('nyfa-cal-results').innerHTML='<div class="nyfa-cal-empty">Schedule temporarily unavailable. Reopen the calendar or refresh the website to retry.</div>';
       finish();
     }).getDashboardData(false);
@@ -586,18 +585,14 @@
     dialogReturnFocus=null;
   });
 
-  // When the global dashboard Refresh button saves a new snapshot, update the
-  // calendar if it is open, without changing the site's original refresh logic.
-  var sync=el('syncState'),lastSync=sync ? sync.textContent : '';
+  // A dashboard refresh can deliver a new schedule within the same displayed minute.
+  var sync=el('syncState');
   if (sync && typeof MutationObserver !== 'undefined') {
     new MutationObserver(function () {
-      var next=sync.textContent;
-      if (next===lastSync) return;
-      lastSync=next;
-      if (viewIsOpen() && !loading && !/connection error|unavailable/i.test(next)) {
+      if (viewIsOpen() && !loading && ['live','recent','cached','partial'].includes(sync.dataset.mode)) {
         window.setTimeout(fetchSchedule, 0);
       }
-    }).observe(sync,{childList:true,characterData:true,subtree:true});
+    }).observe(sync,{attributes:true,attributeFilter:['data-mode']});
   }
   render();
 })(window, document);

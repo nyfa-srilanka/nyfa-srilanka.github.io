@@ -57,10 +57,6 @@
 #sec-overview .homepage-banner .banner-detail {
   color: #bedadf; font-size: 12px; max-width: 610px; line-height: 1.65; margin-top: 9px;
 }
-#sec-overview .homepage-banner .homepage-live {
-  border-color: rgba(171,249,227,.26); background: rgba(18,91,98,.46);
-  padding: 7px 12px; margin-top: 15px; color: #d9fff7;
-}
 #sec-overview .hero-art { min-width: 195px; height: 178px; flex-shrink: 0; }
 #sec-overview .hero-art .ring {
   width: 155px; height: 155px; border: 1px dashed rgba(165,249,235,.50);
@@ -295,21 +291,13 @@
     // Loading placeholders are removed as soon as a response or error arrives.
     var syncState = document.getElementById('syncState');
     if (syncState) {
-      var initial = String(syncState.textContent || '');
-      if ((document.getElementById('kYouthTrained') || {}).textContent === '—' &&
-          /connect|load|sync|wait|fetch/i.test(initial)) {
-        overview.classList.add('nyfa-phase1-pending');
-      }
-      var lastSyncState = initial;
+      if (!syncState.hasAttribute('data-mode')) overview.classList.add('nyfa-phase1-pending');
       var statusObserver = new MutationObserver(function () {
-        var next = String(syncState.textContent || '');
-        if (next === lastSyncState) return;
-        lastSyncState = next;
         overview.classList.remove('nyfa-phase1-pending');
         // Allow the dashboard's synchronous render() to finish before animation.
         queueAnimation();
       });
-      statusObserver.observe(syncState, { characterData: true, childList: true, subtree: true });
+      statusObserver.observe(syncState, { attributes:true, attributeFilter:['data-mode'] });
       setTimeout(function () { overview.classList.remove('nyfa-phase1-pending'); }, 36000);
     }
 
